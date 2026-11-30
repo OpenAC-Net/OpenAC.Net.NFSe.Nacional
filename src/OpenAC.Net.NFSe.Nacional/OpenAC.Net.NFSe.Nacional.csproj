@@ -2,35 +2,12 @@
 
     <PropertyGroup>
         <TargetFrameworks>net462;net48;netstandard2.0;net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
-        <LangVersion>latest</LangVersion>
         <AssemblyName>OpenAC.Net.NFSe.Nacional</AssemblyName>
         <RootNamespace>OpenAC.Net.NFSe.Nacional</RootNamespace>
-        <SignAssembly>true</SignAssembly>
         <AssemblyOriginatorKeyFile>OpenAC.snk</AssemblyOriginatorKeyFile>
-        <Copyright>Copyright © Projeto OpenAC .Net 2014 - 2026</Copyright>
-        <Company>OpenAC .Net - Automação Comercial em .Net</Company>
-        <Authors>Projeto OpenAC .Net</Authors>
-        <PackageProjectUrl>https://openac.net.br/</PackageProjectUrl>
-        <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-        <GenerateDocumentationFile>true</GenerateDocumentationFile>
-        <PackageIcon>nuget.png</PackageIcon>
-        <RepositoryUrl>https://github.com/OpenAC-Net/OpenAC.Net.NFSe.Nacional</RepositoryUrl>
-        <RepositoryType>git</RepositoryType>
         <PackageTags>OpenAC.Net NFSe Nacional OpenNFSe</PackageTags>
-        <PackageLicenseFile>LICENSE</PackageLicenseFile>
-        <PackageReadmeFile>README.md</PackageReadmeFile>
         <NeutralLanguage>pt-BR</NeutralLanguage>
-        <AssemblyVersion>1.6.1</AssemblyVersion>
-        <FileVersion>1.6.1</FileVersion>
-        <Version>1.6.1</Version>
-        <PublishRepositoryUrl>true</PublishRepositoryUrl>
-        <EmbedUntrackedSources>true</EmbedUntrackedSources>
-        <DebugType>embedded</DebugType>
-        <IncludeSymbols>true</IncludeSymbols>
-        <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
-        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
         <PackageId>OpenAC.Net.NFSe.Nacional</PackageId>
-        <Nullable>enable</Nullable>
         <NoWarn>$(NoWarn);SYSLIB0014;CS0108</NoWarn>
         <Description>Biblioteca para emissão e trasmissão de NFSe (Nota Fiscal de Serviço Eletrônica) Padrão Nacional.</Description>
     </PropertyGroup>
@@ -92,7 +69,7 @@
             <PackagePath />
             <Link>nuget.png</Link>
         </None>
-        <None Include="..\..\README.md">
+        <None Include="README.md">
             <Pack>True</Pack>
             <PackagePath>/</PackagePath>
         </None>
