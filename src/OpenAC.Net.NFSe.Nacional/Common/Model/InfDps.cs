@@ -50,6 +50,8 @@ public sealed partial class InfDps : DFeParentItem<InfDps, Dps>
     /// </summary>
     public static readonly DateTime DataUnificacaoLayout101 = new(2026, 12, 7);
 
+    private static readonly DateTime DataSimplesNacionalRelease4 = new(2026, 12, 24);
+
     #endregion Constants
 
     #region Fields
@@ -297,6 +299,16 @@ public sealed partial class InfDps : DFeParentItem<InfDps, Dps>
     };
 
     internal bool ShouldSerializeFinalidadeNFSe() => UsarLayoutNovo101;
+
+    internal bool ShouldSerializePrestador()
+    {
+        var regime = Prestador?.Regime;
+        bool usaSimplesRelease4 = regime?.OptanteSimplesNacional == OptanteSimplesNacional.OptantePendente ||
+            regime?.RegimeApuracaoIBSCBSSN != null || !string.IsNullOrEmpty(Servico?.Informacoes?.CodigoAtividadeSimples);
+        if (usaSimplesRelease4 && (!UsarLayoutRelease2 || DataEmissaoLayout < DataSimplesNacionalRelease4))
+            throw new InvalidOperationException("Os campos do Simples Nacional da Release 4 exigem DPS nacional 1.01 a partir de 24/12/2026.");
+        return true;
+    }
 
     internal bool ShouldSerializeIndicadorDestinatarioXml() => UsarLayoutRelease2;
 

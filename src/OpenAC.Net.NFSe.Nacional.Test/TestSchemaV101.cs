@@ -587,7 +587,8 @@ public class TestSchemaV101
         inf.Servico.ServicoExterior = new ServicoExterior
         {
             Modo = ModoPrestacao.ConsumoBrasilExterior,
-            CodMoeda = 840,
+            Vinculo = VinculoPrestador.Desconhecido,
+            CodMoeda = 8,
             ValorServico = 10m,
             NumeroDeclaracaoImportacao = "123",
             NumeroDuimp = "26BR00012345678",
@@ -605,15 +606,63 @@ public class TestSchemaV101
         await Assert.That(inf.Id.Substring(11, 14)).IsEqualTo(CnpjAlfanumericoTomador);
         await Assert.That(xml).Contains("<cMotivoEmisTI>1</cMotivoEmisTI>");
         await Assert.That(xml).Contains("<mdPrestacao>5</mdPrestacao>");
+        await Assert.That(xml).Contains("<vincPrest>9</vincPrest>");
+        await Assert.That(xml).Contains("<tpMoeda>008</tpMoeda>");
         await Assert.That(xml).DoesNotContain("<vServMoeda>");
         await Assert.That(xml).DoesNotContain("<nDI>");
         var valido = XmlSchemaValidation.ValidarXml(xml, CaminhoSchemaDps, out var erros, out _);
         await Assert.That(valido).IsTrue().Because(string.Join(" | ", erros));
 
         var recarregada = Dps.Load(xml).Informacoes;
+        await Assert.That(recarregada.Servico.ServicoExterior!.CodMoeda).IsEqualTo(8);
+        await Assert.That(recarregada.Servico.ServicoExterior.Vinculo).IsEqualTo(VinculoPrestador.Desconhecido);
         await Assert.That(recarregada.Servico.ServicoExterior!.NumeroDuimp).IsEqualTo("26BR00012345678");
         await Assert.That(recarregada.Servico.ServicoExterior.NumeroFatura).IsEqualTo("0012");
         await Assert.That(recarregada.Valores.ValoresAjusteBC!.ValorAjusteBCIBSCBSComercioExterior).IsEqualTo(-0.25m);
+    }
+
+    [Test]
+    [Arguments(DFeTipoAmbiente.Homologacao)]
+    [Arguments(DFeTipoAmbiente.Producao)]
+    public async Task Release4_SimplesNacional_SerializaELeCamposOpcionais(DFeTipoAmbiente ambiente)
+    {
+        var dps = MontarDps();
+        var inf = dps.Informacoes;
+        inf.TipoAmbiente = ambiente;
+        inf.DhEmissao = new DateTimeOffset(2026, 12, 24, 12, 0, 0, TimeSpan.FromHours(-3));
+        inf.Prestador.Regime.OptanteSimplesNacional = OptanteSimplesNacional.OptantePendente;
+        inf.Prestador.Regime.RegimeApuracaoIBSCBSSN = 2;
+        inf.Servico.Informacoes.CodigoAtividadeSimples = "07";
+        dps.GerarId();
+
+        var xml = dps.GetXml();
+        var infXml = XDocument.Parse(xml).Root!.Elements().Single(x => x.Name.LocalName == "infDPS");
+        var ns = infXml.Name.Namespace;
+        var regime = infXml.Element(ns + "prest")!.Element(ns + "regTrib")!;
+        await Assert.That(regime.Element(ns + "opSimpNac")!.Value).IsEqualTo("4");
+        await Assert.That(regime.Element(ns + "regApIBSCBSSN")!.Value).IsEqualTo("2");
+        var servico = infXml.Element(ns + "serv")!.Element(ns + "cServ")!;
+        await Assert.That(servico.Element(ns + "cAtvSN")!.Value).IsEqualTo("07");
+        await Assert.That(servico.Elements(ns + "xDescServ").Count()).IsEqualTo(1);
+        var lida = Dps.Load(xml).Informacoes;
+        await Assert.That(lida.Prestador.Regime.OptanteSimplesNacional).IsEqualTo(OptanteSimplesNacional.OptantePendente);
+        await Assert.That(lida.Prestador.Regime.RegimeApuracaoIBSCBSSN).IsEqualTo(2);
+        await Assert.That(lida.Servico.Informacoes.CodigoAtividadeSimples).IsEqualTo("07");
+    }
+
+    [Test]
+    public async Task Release4_PreservaDpsAnteriorERecusaCamposNovosForaDaVigencia()
+    {
+        var dps = MontarDps();
+        dps.Informacoes.DhEmissao = new DateTimeOffset(2026, 12, 23, 12, 0, 0, TimeSpan.FromHours(-3));
+        dps.GerarId();
+        var xml = XmlSemAssinatura(dps.GetXml());
+        var valido = XmlSchemaValidation.ValidarXml(xml, CaminhoSchemaDps, out var erros, out _);
+        await Assert.That(valido).IsTrue().Because(string.Join(" | ", erros));
+        await Assert.That(xml).DoesNotContain("<regApIBSCBSSN>");
+        await Assert.That(xml).DoesNotContain("<cAtvSN>");
+        dps.Informacoes.Servico.Informacoes.CodigoAtividadeSimples = "10";
+        await Assert.That(() => dps.GetXml()).Throws<InvalidOperationException>();
     }
 
     [Test]

@@ -55,6 +55,10 @@ public sealed partial class RegimeTributario
     [DFeElement(TipoCampo.Enum, "regApTribSN", Ocorrencia = Ocorrencia.NaoObrigatoria)]
     public RegimeApuracao? RegimeApuracao { get; set; }
 
+    /// <summary>Apuração do IBS e da CBS para optante do Simples ou com opção pendente, conforme a NT 009.</summary>
+    [DFeElement(TipoCampo.Int, "regApIBSCBSSN", Min = 1, Max = 1, Ocorrencia = Ocorrencia.NaoObrigatoria)]
+    public int? RegimeApuracaoIBSCBSSN { get; set; }
+
     /// <summary>
     /// Regime especial tributário do prestador.
     /// </summary>
