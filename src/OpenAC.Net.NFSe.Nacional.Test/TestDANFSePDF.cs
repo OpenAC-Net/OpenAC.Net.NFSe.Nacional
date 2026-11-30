@@ -139,7 +139,7 @@ public class TestDANFSePDF
         {
             FinalidadeNFSe = RTCFinNFSe.Regular,
             IndicadorUsoFinal = RTCIndFinal.Nao,
-            CodigoIndicadorOperacao = "100001",
+            CodigoIndicadorOperacao = "100301",
             IndicadorDestinatario = RTCIndDest.Outro,
             Destinatario = new RTCInfoDest { Nome = "Destinatário de teste", CPF = "12345678901" },
             Valores = new RTCInfoValoresIBSCBS
@@ -208,7 +208,7 @@ public class TestDANFSePDF
         notaNova.Informacoes.Dps.Informacoes.IBSCBS = new RTCInfoIBSCBS
         {
             IndicadorUsoFinal = RTCIndFinal.Nao,
-            CodigoIndicadorOperacao = "100001",
+            CodigoIndicadorOperacao = "100301",
             Valores = new RTCInfoValoresIBSCBS
             {
                 Tributos = new RTCInfoTributosIBSCBS

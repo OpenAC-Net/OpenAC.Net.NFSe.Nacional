@@ -273,7 +273,7 @@ public class TestSchemaV101
         {
             FinalidadeNFSe = RTCFinNFSe.Regular,
             IndicadorUsoFinal = RTCIndFinal.Nao,
-            CodigoIndicadorOperacao = "100001",
+            CodigoIndicadorOperacao = "100301",
             IndicadorDestinatario = RTCIndDest.ProprioTomador,
             Valores = new RTCInfoValoresIBSCBS
             {
@@ -305,7 +305,7 @@ public class TestSchemaV101
         {
             FinalidadeNFSe = RTCFinNFSe.Regular,
             IndicadorUsoFinal = RTCIndFinal.Nao,
-            CodigoIndicadorOperacao = "100001",
+            CodigoIndicadorOperacao = "100301",
             IndicadorDestinatario = RTCIndDest.ProprioTomador,
             Valores = new RTCInfoValoresIBSCBS
             {
@@ -335,7 +335,7 @@ public class TestSchemaV101
         dps.Informacoes.IBSCBS = new RTCInfoIBSCBS
         {
             IndicadorUsoFinal = RTCIndFinal.Nao,
-            CodigoIndicadorOperacao = "100001",
+            CodigoIndicadorOperacao = "020101",
             IndicadorDestinatario = RTCIndDest.ProprioTomador,
             Imovel = new RTCInfoImovel
             {
@@ -406,6 +406,156 @@ public class TestSchemaV101
         await Assert.That(imovel.UnidadesImobiliarias[0].AjustesBCLocImoveis!.Count).IsEqualTo(1);
         await Assert.That(lida!.Informacoes.IBSCBS!.BensMoveis!.Count).IsEqualTo(1);
         await Assert.That(lida.Informacoes.IBSCBS.BensMoveis[0].CodigoNCMBemMovel).IsEqualTo("84713012");
+    }
+
+    [Test]
+    public async Task OperacaoCondominial_SerializaNaOrdemEValidaNoSchemaHomologacao()
+    {
+        var dps = MontarDpsCondominial();
+        dps.Informacoes.IBSCBS!.Condominios = new RTCInfoCondominios
+        {
+            DataVencimentoOriginal = new DateTime(2026, 12, 10),
+            Cobrancas = new()
+            {
+                new RTCCobrancaCondominio
+                {
+                    TipoCobranca = RTCTpCobranca.CondominioOrdinario,
+                    ValorCobranca = 100.25m,
+                    Detalhamentos = new()
+                    {
+                        new RTCDetalhamentoCobrancaCondominio
+                        {
+                            TipoDetalhamento = RTCTpDetCobranca.CondominioComumFixo,
+                            ValorDetalhamento = 100.25m
+                        }
+                    }
+                },
+                new RTCCobrancaCondominio
+                {
+                    TipoCobranca = RTCTpCobranca.OutraCobranca,
+                    DescricaoTipoCobranca = "Rateio extraordinário",
+                    ValorCobranca = 25.75m,
+                    Detalhamentos = new()
+                    {
+                        new RTCDetalhamentoCobrancaCondominio
+                        {
+                            TipoDetalhamento = RTCTpDetCobranca.Outro,
+                            DescricaoTipoDetalhamento = "Reparo na área comum",
+                            ValorDetalhamento = 25.75m
+                        }
+                    }
+                }
+            },
+            Descontos = new()
+            {
+                new RTCDescontoCondominio
+                {
+                    TipoDesconto = RTCTpDesconto.Incondicionado,
+                    ValorDesconto = 10.50m,
+                    DescricaoTipoDesconto = "Desconto no rateio"
+                }
+            }
+        };
+
+        var xml = XmlSemAssinatura(dps.GetXml());
+        var valido = XmlSchemaValidation.ValidarXml(xml, CaminhoSchemaDps, out var erros, out _);
+        await Assert.That(valido).IsTrue().Because(string.Join(" | ", erros));
+
+        var documento = XElement.Parse(xml);
+        var grupo = documento.Descendants(documento.Name.Namespace + "condominios").Single();
+        await Assert.That(XNode.DeepEquals(grupo, XmlCondominios(documento.Name.Namespace))).IsTrue();
+
+        dps.Informacoes.TipoAmbiente = DFeTipoAmbiente.Producao;
+        await Assert.That(dps.GetXml()).DoesNotContain("<condominios>");
+    }
+
+    [Test]
+    public async Task OperacaoCondominial_LeCobrancasDetalhamentosEDescontosDoXml()
+    {
+        var documento = XElement.Parse(MontarDpsCondominial().GetXml());
+        var ns = documento.Name.Namespace;
+        documento.Descendants(ns + "IBSCBS").Single().Element(ns + "valores")!
+            .AddBeforeSelf(XmlCondominios(ns));
+
+        var grupo = Dps.Load(documento.ToString()).Informacoes.IBSCBS?.Condominios;
+        await Assert.That(grupo).IsNotNull();
+        await Assert.That(grupo!.DataVencimentoOriginal).IsEqualTo(new DateTime(2026, 12, 10));
+        await Assert.That(grupo.Cobrancas.Count).IsEqualTo(2);
+
+        var ordinaria = grupo.Cobrancas[0];
+        await Assert.That(ordinaria.TipoCobranca).IsEqualTo(RTCTpCobranca.CondominioOrdinario);
+        await Assert.That(ordinaria.ValorCobranca).IsEqualTo(100.25m);
+        await Assert.That(ordinaria.Detalhamentos.Single().TipoDetalhamento).IsEqualTo(RTCTpDetCobranca.CondominioComumFixo);
+        await Assert.That(ordinaria.Detalhamentos.Single().ValorDetalhamento).IsEqualTo(100.25m);
+
+        var outra = grupo.Cobrancas[1];
+        await Assert.That(outra.TipoCobranca).IsEqualTo(RTCTpCobranca.OutraCobranca);
+        await Assert.That(outra.DescricaoTipoCobranca).IsEqualTo("Rateio extraordinário");
+        await Assert.That(outra.ValorCobranca).IsEqualTo(25.75m);
+        var detalhe = outra.Detalhamentos.Single();
+        await Assert.That(detalhe.TipoDetalhamento).IsEqualTo(RTCTpDetCobranca.Outro);
+        await Assert.That(detalhe.DescricaoTipoDetalhamento).IsEqualTo("Reparo na área comum");
+        await Assert.That(detalhe.ValorDetalhamento).IsEqualTo(25.75m);
+
+        var desconto = grupo.Descontos.Single();
+        await Assert.That(desconto.TipoDesconto).IsEqualTo(RTCTpDesconto.Incondicionado);
+        await Assert.That(desconto.ValorDesconto).IsEqualTo(10.50m);
+        await Assert.That(desconto.DescricaoTipoDesconto).IsEqualTo("Desconto no rateio");
+    }
+
+    private static XElement XmlCondominios(XNamespace ns) => XElement.Parse($"""
+        <grupo xmlns="{ns}">
+          <condominios>
+            <dVencOrig>2026-12-10</dVencOrig>
+            <gCobranca>
+              <tpCobranca>01</tpCobranca>
+              <vCobranca>100.25</vCobranca>
+              <gDetCobranca>
+                <tpDetCobranca>003</tpDetCobranca>
+                <vDetCobranca>100.25</vDetCobranca>
+              </gDetCobranca>
+            </gCobranca>
+            <gCobranca>
+              <tpCobranca>99</tpCobranca>
+              <xTpCobranca>Rateio extraordinário</xTpCobranca>
+              <vCobranca>25.75</vCobranca>
+              <gDetCobranca>
+                <tpDetCobranca>999</tpDetCobranca>
+                <xTpDetCobranca>Reparo na área comum</xTpDetCobranca>
+                <vDetCobranca>25.75</vDetCobranca>
+              </gDetCobranca>
+            </gCobranca>
+            <gDesconto>
+              <tpDesconto>1</tpDesconto>
+              <vDesconto>10.50</vDesconto>
+              <xTpDesconto>Desconto no rateio</xTpDesconto>
+            </gDesconto>
+          </condominios>
+        </grupo>
+        """).Element(ns + "condominios")!;
+
+    private static Dps MontarDpsCondominial()
+    {
+        var dps = MontarDps();
+        dps.Informacoes.Servico.Informacoes.CodTributacaoNacional = "990501";
+        dps.Informacoes.Servico.Informacoes.Descricao = "Rateio condominial";
+        dps.Informacoes.Valores.ValoresServico.Valor = 126.00m;
+        dps.Informacoes.Valores.ValoresDesconto = new ValoresDesconto { ValorIncodicional = 10.50m };
+        dps.Informacoes.Valores.Tributos.Municipal.ISSQN = TributoISSQN.NaoIncidencia;
+        dps.Informacoes.IBSCBS = new RTCInfoIBSCBS
+        {
+            IndicadorDestinatario = RTCIndDest.ProprioTomador,
+            Valores = new RTCInfoValoresIBSCBS
+            {
+                Tributos = new RTCInfoTributosIBSCBS
+                {
+                    CodigoSituacaoTributaria = "001",
+                    CodigoClassificacaoTributaria = "000001"
+                }
+            }
+        };
+        dps.GerarId();
+        return dps;
     }
 
     [Test]

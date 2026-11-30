@@ -149,9 +149,15 @@ public sealed partial class RTCInfoIBSCBS : DFeParentItem<RTCInfoIBSCBS, InfDps>
     public List<RTCInfoBensMoveis> BensMoveis { get; set; } = new();
 
     /// <summary>
+    /// Dados das operações condominiais do código de tributação nacional 99.05.01.
+    /// </summary>
+    [DFeElement("condominios", Ocorrencia = Ocorrencia.NaoObrigatoria, Ordem = 11)]
+    public RTCInfoCondominios? Condominios { get; set; }
+
+    /// <summary>
     /// Grupo de informações relativas aos valores do serviço prestado para IBS e CBS (valores).
     /// </summary>
-    [DFeElement("valores", Ocorrencia = Ocorrencia.Obrigatoria, Ordem = 11)]
+    [DFeElement("valores", Ocorrencia = Ocorrencia.Obrigatoria, Ordem = 12)]
     public RTCInfoValoresIBSCBS Valores
     {
         get => valores;
@@ -178,6 +184,8 @@ public sealed partial class RTCInfoIBSCBS : DFeParentItem<RTCInfoIBSCBS, InfDps>
     internal bool ShouldSerializeDestinatario() => !(Parent?.UsarLayoutRelease2 ?? false);
 
     internal bool ShouldSerializeFinalidadeNFSe() => !(Parent?.UsarLayoutNovo101 ?? true);
+
+    internal bool ShouldSerializeCondominios() => Parent?.UsarLayoutRelease2 ?? true;
 
     /// <summary>
     /// Indica se a lista de bens móveis deve ser serializada.
