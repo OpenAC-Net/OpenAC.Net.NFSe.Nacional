@@ -54,10 +54,6 @@ public enum OptanteSimplesNacional
     /// Optante pelo Simples Nacional - ME/EPP.
     /// </summary>
     [DFeEnum("3")]
-    OptanteMEEPP,
-
-    /// <summary>Opção pelo Simples Nacional pendente de regularização ou julgamento.</summary>
-    [DFeEnum("4")]
-    OptantePendente
+    OptanteMEEPP
 }
 

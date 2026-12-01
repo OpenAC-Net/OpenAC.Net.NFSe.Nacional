@@ -56,15 +56,8 @@ public sealed partial class ServicoExterior : DFeParentItem<ServicoExterior, Inf
     /// <summary>
     /// Código da moeda (3 dígitos).
     /// </summary>
-    [DFeIgnore]
+    [DFeElement(TipoCampo.StrNumberFill, "tpMoeda", Min = 3, Max = 3, Ocorrencia = Ocorrencia.Obrigatoria)]
     public int CodMoeda { get; set; }
-
-    [DFeElement(TipoCampo.Str, "tpMoeda", Min = 3, Max = 3, Ocorrencia = Ocorrencia.Obrigatoria)]
-    internal string CodigoMoedaXml
-    {
-        get => CodMoeda.ToString("D3", System.Globalization.CultureInfo.InvariantCulture);
-        set => CodMoeda = int.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
-    }
 
     /// <summary>
     /// Valor do serviço na moeda informada.
