@@ -78,5 +78,9 @@ public enum VinculoPrestador
     /// Outro vínculo.
     /// </summary>
     [DFeEnum("6")]
-    Outro = 6
+    Outro = 6,
+
+    /// <summary>Vínculo desconhecido na nota de origem.</summary>
+    [DFeEnum("9")]
+    Desconhecido = 9
 }

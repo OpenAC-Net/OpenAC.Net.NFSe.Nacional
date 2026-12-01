@@ -575,7 +575,10 @@ public class TestSchemaV101
     }
 
     [Test]
-    public async Task Release2_ImportacaoDoTomador_ValidaELeComercioExterior()
+    [Arguments(8, "008")]
+    [Arguments(36, "036")]
+    [Arguments(840, "840")]
+    public async Task Release2_ImportacaoDoTomador_ValidaELeComercioExterior(int codigoMoeda, string codigoXml)
     {
         var dps = MontarDps();
         var inf = dps.Informacoes;
@@ -587,7 +590,8 @@ public class TestSchemaV101
         inf.Servico.ServicoExterior = new ServicoExterior
         {
             Modo = ModoPrestacao.ConsumoBrasilExterior,
-            CodMoeda = 840,
+            Vinculo = VinculoPrestador.Desconhecido,
+            CodMoeda = codigoMoeda,
             ValorServico = 10m,
             NumeroDeclaracaoImportacao = "123",
             NumeroDuimp = "26BR00012345678",
@@ -605,13 +609,17 @@ public class TestSchemaV101
         await Assert.That(inf.Id.Substring(11, 14)).IsEqualTo(CnpjAlfanumericoTomador);
         await Assert.That(xml).Contains("<cMotivoEmisTI>1</cMotivoEmisTI>");
         await Assert.That(xml).Contains("<mdPrestacao>5</mdPrestacao>");
+        await Assert.That(xml).Contains("<vincPrest>9</vincPrest>");
+        await Assert.That(xml).Contains($"<tpMoeda>{codigoXml}</tpMoeda>");
         await Assert.That(xml).DoesNotContain("<vServMoeda>");
         await Assert.That(xml).DoesNotContain("<nDI>");
         var valido = XmlSchemaValidation.ValidarXml(xml, CaminhoSchemaDps, out var erros, out _);
         await Assert.That(valido).IsTrue().Because(string.Join(" | ", erros));
 
         var recarregada = Dps.Load(xml).Informacoes;
-        await Assert.That(recarregada.Servico.ServicoExterior!.NumeroDuimp).IsEqualTo("26BR00012345678");
+        await Assert.That(recarregada.Servico.ServicoExterior!.CodMoeda).IsEqualTo(codigoMoeda);
+        await Assert.That(recarregada.Servico.ServicoExterior.Vinculo).IsEqualTo(VinculoPrestador.Desconhecido);
+        await Assert.That(recarregada.Servico.ServicoExterior.NumeroDuimp).IsEqualTo("26BR00012345678");
         await Assert.That(recarregada.Servico.ServicoExterior.NumeroFatura).IsEqualTo("0012");
         await Assert.That(recarregada.Valores.ValoresAjusteBC!.ValorAjusteBCIBSCBSComercioExterior).IsEqualTo(-0.25m);
     }

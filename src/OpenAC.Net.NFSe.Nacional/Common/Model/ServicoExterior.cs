@@ -56,7 +56,7 @@ public sealed partial class ServicoExterior : DFeParentItem<ServicoExterior, Inf
     /// <summary>
     /// Código da moeda (3 dígitos).
     /// </summary>
-    [DFeElement(TipoCampo.Int, "tpMoeda", Min = 3, Max = 3, Ocorrencia = Ocorrencia.Obrigatoria)]
+    [DFeElement(TipoCampo.StrNumberFill, "tpMoeda", Min = 3, Max = 3, Ocorrencia = Ocorrencia.Obrigatoria)]
     public int CodMoeda { get; set; }
 
     /// <summary>
