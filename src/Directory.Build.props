@@ -9,7 +9,7 @@
                             '$(MSBuildProjectName)' == 'OpenAC.Net.NFSe.Nacional.DANFSe.PDFSharp' Or
                             '$(MSBuildProjectName)' == 'OpenAC.Net.NFSe.Nacional.DANFSe.PDFSharp.Web' Or
                             '$(MSBuildProjectName)' == 'OpenAC.Net.NFSe.Nacional.Web'">
-    <VersionPrefix>1.6.2</VersionPrefix>
+    <VersionPrefix>1.6.3</VersionPrefix>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <Authors>Projeto OpenAC .Net</Authors>

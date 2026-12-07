@@ -109,9 +109,9 @@ public class TestRespostaHttpNacional
     }
 
     [Test]
-    [Arguments(6, false)]
-    [Arguments(7, true)]
-    public async Task EnviarDps_EmProducao_ValidaComSchemaDoCaminhoConfigurado(int dia, bool release2)
+    [Arguments(6)]
+    [Arguments(8)]
+    public async Task EnviarDps_EmProducao_ValidaComSchemaDoCaminhoConfigurado(int dia)
     {
         var (provedor, transporte, configuracao) = CriarProvedor(HttpStatusCode.Created, "{}");
         configuracao.WebServices.Ambiente = DFeTipoAmbiente.Producao;
@@ -121,16 +121,55 @@ public class TestRespostaHttpNacional
         dps.Informacoes.Competencia = dps.Informacoes.DhEmissao.Date;
 
         var schemas = Path.Combine(AppContext.BaseDirectory, "Schemas", "1.01");
-        configuracao.Arquivos.PathSchemas = Path.Combine(schemas, release2 ? "Producao" : "Homologacao");
+        configuracao.Arquivos.PathSchemas = Path.Combine(schemas, "Homologacao");
         await Assert.That(async () => { await provedor.EnviarAsync(dps); })
             .Throws<XmlSchemaValidationException>();
 
-        configuracao.Arquivos.PathSchemas = Path.Combine(schemas, release2 ? "Homologacao" : "Producao");
+        configuracao.Arquivos.PathSchemas = string.Empty;
         var resposta = await provedor.EnviarAsync(dps);
 
         await Assert.That(resposta.Sucesso).IsTrue();
-        await Assert.That(dps.Xml.Contains("<indDest>0</indDest>", StringComparison.Ordinal)).IsEqualTo(release2);
+        await Assert.That(dps.Xml.Contains("<indDest>0</indDest>", StringComparison.Ordinal)).IsFalse();
         await Assert.That(transporte.UltimaUrl).IsEqualTo("https://sefin.nfse.test/SefinNacional/nfse");
+    }
+
+    [Test]
+    public async Task EnviarDps_V102_UsaEndpointDedicadoELeiauteNovo()
+    {
+        var (provedor, transporte, configuracao) = CriarProvedor(HttpStatusCode.Created, "{}");
+        configuracao.Geral.Versao = VersaoNFSe.Ve102;
+        configuracao.WebServices.Ambiente = DFeTipoAmbiente.Producao;
+        configuracao.Arquivos.PathSchemas = Path.Combine(AppContext.BaseDirectory, "Schemas", "1.01", "Producao");
+        const string url = "https://sefin.nfse.test/SefinNacionalV102";
+        provedor.ServiceInfo[DFeTipoAmbiente.Producao].EnderecosV102[TipoUrl.Enviar] = url;
+
+        var dps = MontarDps();
+        dps.Informacoes.TipoAmbiente = DFeTipoAmbiente.Producao;
+
+        await Assert.That(async () => { await provedor.EnviarAsync(dps); }).Throws<InvalidOperationException>();
+        dps.Versao = VersaoNFSe.Ve102;
+        await Assert.That(async () => { await provedor.EnviarAsync(dps); }).Throws<XmlSchemaException>();
+
+        // Exercita o roteamento com transporte falso enquanto o XSD oficial não está disponível.
+        configuracao.WebServices.ValidarSchemas = false;
+        var resposta = await provedor.EnviarAsync(dps);
+
+        await Assert.That(resposta.Sucesso).IsTrue();
+        await Assert.That(transporte.UltimaUrl).IsEqualTo($"{url}/nfse");
+        await Assert.That(dps.Xml).Contains("versao=\"1.02\"");
+        await Assert.That(dps.Xml).Contains("<indDest>0</indDest>");
+    }
+
+    [Test]
+    public async Task EnviarDps_V102SemEndereco_NaoEnviaAoEndpointLegado()
+    {
+        var (provedor, transporte, configuracao) = CriarProvedor(HttpStatusCode.Created, "{}");
+        configuracao.Geral.Versao = VersaoNFSe.Ve102;
+        var dps = MontarDps();
+        dps.Versao = VersaoNFSe.Ve102;
+
+        await Assert.That(async () => { await provedor.EnviarAsync(dps); }).Throws<InvalidOperationException>();
+        await Assert.That(transporte.UltimaUrl).IsNull();
     }
 
     [Test]

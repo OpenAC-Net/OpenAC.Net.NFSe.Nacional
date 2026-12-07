@@ -66,7 +66,7 @@ public sealed partial class ValoresAjusteBC : DFeParentItem<ValoresAjusteBC, Inf
     [DFeElement(TipoCampo.De2, "vAjusteBCIBSCBSComExt", Max = 19, Ocorrencia = Ocorrencia.NaoObrigatoria, Ordem = 4)]
     public decimal? ValorAjusteBCIBSCBSComercioExterior { get; set; }
 
-    internal bool ShouldSerializeValorAjusteBCIBSCBSComercioExterior() => Parent?.UsarLayoutRelease2 ?? true;
+    internal bool ShouldSerializeValorAjusteBCIBSCBSComercioExterior() => Parent?.UsarLeiauteNacionalNt009 ?? true;
 
     /// <summary>
     /// Indica se a lista de documentos deve ser serializada.
