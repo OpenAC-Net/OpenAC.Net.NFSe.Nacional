@@ -44,5 +44,13 @@ public sealed partial class NFSeEnvironment
     [DFeDictionaryValue(TipoCampo.Str, "Endereco")]
     public Dictionary<TipoUrl, string> Enderecos { get; set; } = new();
 
+    /// <summary>
+    /// Endereços nacionais da versão 1.02, cadastrados separadamente dos endpoints legados.
+    /// </summary>
+    [DFeDictionary("EnderecosV102")]
+    [DFeDictionaryKey(TipoCampo.Enum, "Tipo", AsAttribute = true)]
+    [DFeDictionaryValue(TipoCampo.Str, "Endereco")]
+    public Dictionary<TipoUrl, string> EnderecosV102 { get; set; } = new();
+
     #endregion Properties
 }

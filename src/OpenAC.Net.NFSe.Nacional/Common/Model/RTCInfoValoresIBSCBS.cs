@@ -62,5 +62,5 @@ public sealed partial class RTCInfoValoresIBSCBS : DFeParentItem<RTCInfoValoresI
             tributos.Parent = Parent;
     }
 
-    internal bool ShouldSerializeReeRepRes() => !(Parent?.UsarLayoutNovo101 ?? true) && ReeRepRes != null;
+    internal bool ShouldSerializeReeRepRes() => !(Parent?.UsarLeiauteNt009 ?? true) && ReeRepRes != null;
 }

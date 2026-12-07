@@ -57,7 +57,7 @@ public sealed partial class RTCInfoIBSCBS : DFeParentItem<RTCInfoIBSCBS, InfDps>
     internal bool FinalidadeNFSeInformada { get; private set; }
 
     /// <summary>
-    /// Indicador da finalidade da emissão de NFS-e (finNFSe - layout anterior a 07/12/2026 em Produção).
+    /// Indicador da finalidade da emissão de NFS-e (finNFSe - leiaute da NT 004).
     /// TSRTCFinNFSe.
     /// </summary>
     [DFeElement(TipoCampo.Enum, "finNFSe", Ocorrencia = Ocorrencia.Obrigatoria, Ordem = 1)]
@@ -179,16 +179,16 @@ public sealed partial class RTCInfoIBSCBS : DFeParentItem<RTCInfoIBSCBS, InfDps>
             valores.Parent = Parent;
     }
 
-    internal bool ShouldSerializeIndicadorDestinatario() => !(Parent?.UsarLayoutRelease2 ?? false);
+    internal bool ShouldSerializeIndicadorDestinatario() => !(Parent?.UsarLeiauteNacionalNt009 ?? false);
 
-    internal bool ShouldSerializeDestinatario() => !(Parent?.UsarLayoutRelease2 ?? false);
+    internal bool ShouldSerializeDestinatario() => !(Parent?.UsarLeiauteNacionalNt009 ?? false);
 
-    internal bool ShouldSerializeFinalidadeNFSe() => !(Parent?.UsarLayoutNovo101 ?? true);
+    internal bool ShouldSerializeFinalidadeNFSe() => !(Parent?.UsarLeiauteNt009 ?? true);
 
-    internal bool ShouldSerializeCondominios() => Parent?.UsarLayoutRelease2 ?? true;
+    internal bool ShouldSerializeCondominios() => Parent?.UsarLeiauteNacionalNt009 ?? true;
 
     /// <summary>
     /// Indica se a lista de bens móveis deve ser serializada.
     /// </summary>
-    public bool ShouldSerializeBensMoveis() => (Parent?.UsarLayoutNovo101 ?? true) && BensMoveis is { Count: > 0 };
+    public bool ShouldSerializeBensMoveis() => (Parent?.UsarLeiauteNt009 ?? true) && BensMoveis is { Count: > 0 };
 }

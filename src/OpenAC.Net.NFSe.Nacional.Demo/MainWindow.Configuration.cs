@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using OpenAC.Net.DFe.Core.Common;
+using OpenAC.Net.DFe.Core.Extensions;
 using OpenAC.Net.NFSe.Nacional.Common.Types;
 using OpenAC.Net.NFSe.Nacional.Webservice;
 
@@ -17,7 +18,7 @@ public partial class MainWindow
         configuration = OpenConfig.CreateOrLoad(configurationPath);
         ConfigurationPathText.Text = "Configuração local: " + configurationPath;
         Fill(EnvironmentCombo, new[] { DFeTipoAmbiente.Homologacao, DFeTipoAmbiente.Producao }, configuration.Get("Ambiente", DFeTipoAmbiente.Homologacao), value => value == DFeTipoAmbiente.Homologacao ? "Homologação" : "Produção");
-        Fill(VersionCombo, Enum.GetValues<VersaoNFSe>(), configuration.Get("Versao", VersaoNFSe.Ve101), value => value == VersaoNFSe.Ve101 ? "1.01" : "1.00");
+        Fill(VersionCombo, Enum.GetValues<VersaoNFSe>(), configuration.Get("Versao", VersaoNFSe.Ve101), value => value.GetDFeValue());
         MunicipalityInput.Value = configuration.Get("Municipio", 5002704);
         TimeoutInput.Value = Math.Clamp(configuration.Get("Timeout", 100), 1, 600);
         CertificatePathText.Text = configuration.Get("Certificado", "");
@@ -112,7 +113,7 @@ public partial class MainWindow
         var code = (int)(MunicipalityInput.Value ?? 5002704);
         var service = NFSeServiceManager.Instance.Services[code];
         EnvironmentText.Text = environment == DFeTipoAmbiente.Producao ? "Produção" : "Homologação";
-        ContextText.Text = $"NFS-e {(Selected<VersaoNFSe>(VersionCombo) == VersaoNFSe.Ve101 ? "1.01" : "1.00")} · IBGE {code} · {service?.Nome} · {service?.Provider}";
+        ContextText.Text = $"NFS-e {Selected<VersaoNFSe>(VersionCombo).GetDFeValue()} · IBGE {code} · {service?.Nome} · {service?.Provider}";
         EnvironmentBadge.Background = Avalonia.Media.Brush.Parse(environment == DFeTipoAmbiente.Producao ? "#FFE8DB" : "#EAF2FF");
     }
 

@@ -43,7 +43,8 @@ public sealed partial class NFSeServiceManager
                 NFSeProvider.Nacional, new Dictionary<VersaoNFSe, Type>
                 {
                     { VersaoNFSe.Ve100, typeof(NacionalWebservice) },
-                    { VersaoNFSe.Ve101, typeof(NacionalWebservice) }
+                    { VersaoNFSe.Ve101, typeof(NacionalWebservice) },
+                    { VersaoNFSe.Ve102, typeof(NacionalWebservice) }
                 }
             },
             {
