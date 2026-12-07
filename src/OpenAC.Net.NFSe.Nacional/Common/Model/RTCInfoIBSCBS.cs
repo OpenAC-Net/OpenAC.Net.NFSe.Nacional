@@ -57,7 +57,7 @@ public sealed partial class RTCInfoIBSCBS : DFeParentItem<RTCInfoIBSCBS, InfDps>
     internal bool FinalidadeNFSeInformada { get; private set; }
 
     /// <summary>
-    /// Indicador da finalidade da emissão de NFS-e (finNFSe - layout anterior a 07/12/2026 em Produção).
+    /// Indicador da finalidade da emissão de NFS-e (finNFSe - layout da NT 004, usado em Produção).
     /// TSRTCFinNFSe.
     /// </summary>
     [DFeElement(TipoCampo.Enum, "finNFSe", Ocorrencia = Ocorrencia.Obrigatoria, Ordem = 1)]

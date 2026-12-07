@@ -109,9 +109,9 @@ public class TestRespostaHttpNacional
     }
 
     [Test]
-    [Arguments(6, false)]
-    [Arguments(7, true)]
-    public async Task EnviarDps_EmProducao_ValidaComSchemaDoCaminhoConfigurado(int dia, bool release2)
+    [Arguments(6)]
+    [Arguments(7)]
+    public async Task EnviarDps_EmProducao_ValidaComSchemaDoCaminhoConfigurado(int dia)
     {
         var (provedor, transporte, configuracao) = CriarProvedor(HttpStatusCode.Created, "{}");
         configuracao.WebServices.Ambiente = DFeTipoAmbiente.Producao;
@@ -121,15 +121,15 @@ public class TestRespostaHttpNacional
         dps.Informacoes.Competencia = dps.Informacoes.DhEmissao.Date;
 
         var schemas = Path.Combine(AppContext.BaseDirectory, "Schemas", "1.01");
-        configuracao.Arquivos.PathSchemas = Path.Combine(schemas, release2 ? "Producao" : "Homologacao");
+        configuracao.Arquivos.PathSchemas = Path.Combine(schemas, "Homologacao");
         await Assert.That(async () => { await provedor.EnviarAsync(dps); })
             .Throws<XmlSchemaValidationException>();
 
-        configuracao.Arquivos.PathSchemas = Path.Combine(schemas, release2 ? "Homologacao" : "Producao");
+        configuracao.Arquivos.PathSchemas = Path.Combine(schemas, "Producao");
         var resposta = await provedor.EnviarAsync(dps);
 
         await Assert.That(resposta.Sucesso).IsTrue();
-        await Assert.That(dps.Xml.Contains("<indDest>0</indDest>", StringComparison.Ordinal)).IsEqualTo(release2);
+        await Assert.That(dps.Xml.Contains("<indDest>0</indDest>", StringComparison.Ordinal)).IsFalse();
         await Assert.That(transporte.UltimaUrl).IsEqualTo("https://sefin.nfse.test/SefinNacional/nfse");
     }
 

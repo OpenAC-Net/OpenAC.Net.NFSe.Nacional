@@ -261,15 +261,15 @@ public class TestSchemaV101
     }
 
     [Test]
-    public async Task DpsProducao_AntesEAPartirDe07Dez2026_AlternaLayoutAutomaticamente()
+    public async Task DpsV101_ProducaoUsaLayoutNT004EHomologacaoUsaLayoutNT009()
     {
-        // 1. Produção antes de 07/12/2026 -> Layout Produção (xDescServ antes de cNBS, sem finNFSe em infDPS, gIBSCBS em trib)
-        var dpsAntes = MontarDps();
-        dpsAntes.Informacoes.TipoAmbiente = DFeTipoAmbiente.Producao;
-        dpsAntes.Informacoes.DhEmissao = new DateTimeOffset(2026, 12, 6, 10, 0, 0, TimeSpan.FromHours(-3));
-        dpsAntes.Informacoes.Servico.Informacoes.CodNBS = "101010000";
-        dpsAntes.Informacoes.Servico.Informacoes.CodInterno = "INT01";
-        dpsAntes.Informacoes.IBSCBS = new RTCInfoIBSCBS
+        // 1. Produção, mesmo depois de 07/12/2026 (NT 009 só nos endpoints 1.02) -> Layout NT 004 (xDescServ antes de cNBS, sem finNFSe em infDPS, gIBSCBS em trib)
+        var dpsProducao = MontarDps();
+        dpsProducao.Informacoes.TipoAmbiente = DFeTipoAmbiente.Producao;
+        dpsProducao.Informacoes.DhEmissao = new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.FromHours(-3));
+        dpsProducao.Informacoes.Servico.Informacoes.CodNBS = "101010000";
+        dpsProducao.Informacoes.Servico.Informacoes.CodInterno = "INT01";
+        dpsProducao.Informacoes.IBSCBS = new RTCInfoIBSCBS
         {
             FinalidadeNFSe = RTCFinNFSe.Regular,
             IndicadorUsoFinal = RTCIndFinal.Nao,
@@ -284,24 +284,24 @@ public class TestSchemaV101
                 }
             }
         };
-        dpsAntes.GerarId();
+        dpsProducao.GerarId();
 
-        var xmlAntes = dpsAntes.GetXml();
-        var cServAntes = XElement.Parse(xmlAntes).Descendants().Single(e => e.Name.LocalName == "cServ");
-        var ordemAntes = string.Join(",", cServAntes.Elements().Select(e => e.Name.LocalName));
-        await Assert.That(ordemAntes).IsEqualTo("cTribNac,cTribMun,xDescServ,cNBS,cIntContrib");
-        await Assert.That(xmlAntes).Contains("<gIBSCBS>");
+        var xmlProducao = dpsProducao.GetXml();
+        var cServProducao = XElement.Parse(xmlProducao).Descendants().Single(e => e.Name.LocalName == "cServ");
+        var ordemProducao = string.Join(",", cServProducao.Elements().Select(e => e.Name.LocalName));
+        await Assert.That(ordemProducao).IsEqualTo("cTribNac,cTribMun,xDescServ,cNBS,cIntContrib");
+        await Assert.That(xmlProducao).Contains("<gIBSCBS>");
 
-        var validoProducao = XmlSchemaValidation.ValidarXml(XmlSemAssinatura(xmlAntes), CaminhoSchemaDpsProducao, out var errosProd, out _);
+        var validoProducao = XmlSchemaValidation.ValidarXml(XmlSemAssinatura(xmlProducao), CaminhoSchemaDpsProducao, out var errosProd, out _);
         await Assert.That(validoProducao).IsTrue().Because(string.Join(" | ", errosProd));
 
-        // 2. Produção a partir de 07/12/2026 -> Layout unificado com Homologação (xDescServ no fim de cServ, finNFSe em infDPS, CST/cClassTrib direto em trib)
-        var dpsDepois = MontarDps();
-        dpsDepois.Informacoes.TipoAmbiente = DFeTipoAmbiente.Producao;
-        dpsDepois.Informacoes.DhEmissao = new DateTimeOffset(2026, 12, 7, 0, 0, 0, TimeSpan.FromHours(-3));
-        dpsDepois.Informacoes.Servico.Informacoes.CodNBS = "101010000";
-        dpsDepois.Informacoes.Servico.Informacoes.CodInterno = "INT01";
-        dpsDepois.Informacoes.IBSCBS = new RTCInfoIBSCBS
+        // 2. Homologação -> Layout NT 009 (xDescServ no fim de cServ, finNFSe em infDPS, CST/cClassTrib direto em trib)
+        var dpsHomologacao = MontarDps();
+        dpsHomologacao.Informacoes.TipoAmbiente = DFeTipoAmbiente.Homologacao;
+        dpsHomologacao.Informacoes.DhEmissao = new DateTimeOffset(2026, 12, 7, 0, 0, 0, TimeSpan.FromHours(-3));
+        dpsHomologacao.Informacoes.Servico.Informacoes.CodNBS = "101010000";
+        dpsHomologacao.Informacoes.Servico.Informacoes.CodInterno = "INT01";
+        dpsHomologacao.Informacoes.IBSCBS = new RTCInfoIBSCBS
         {
             FinalidadeNFSe = RTCFinNFSe.Regular,
             IndicadorUsoFinal = RTCIndFinal.Nao,
@@ -316,15 +316,15 @@ public class TestSchemaV101
                 }
             }
         };
-        dpsDepois.GerarId();
+        dpsHomologacao.GerarId();
 
-        var xmlDepois = dpsDepois.GetXml();
-        var cServDepois = XElement.Parse(xmlDepois).Descendants().Single(e => e.Name.LocalName == "cServ");
-        var ordemDepois = string.Join(",", cServDepois.Elements().Select(e => e.Name.LocalName));
-        await Assert.That(ordemDepois).IsEqualTo("cTribNac,cTribMun,cNBS,cIntContrib,xDescServ");
-        await Assert.That(xmlDepois).DoesNotContain("<gIBSCBS>");
+        var xmlHomologacao = dpsHomologacao.GetXml();
+        var cServHomologacao = XElement.Parse(xmlHomologacao).Descendants().Single(e => e.Name.LocalName == "cServ");
+        var ordemHomologacao = string.Join(",", cServHomologacao.Elements().Select(e => e.Name.LocalName));
+        await Assert.That(ordemHomologacao).IsEqualTo("cTribNac,cTribMun,cNBS,cIntContrib,xDescServ");
+        await Assert.That(xmlHomologacao).DoesNotContain("<gIBSCBS>");
 
-        var validoHomolog = XmlSchemaValidation.ValidarXml(XmlSemAssinatura(xmlDepois), CaminhoSchemaDps, out var errosHomolog, out _);
+        var validoHomolog = XmlSchemaValidation.ValidarXml(XmlSemAssinatura(xmlHomologacao), CaminhoSchemaDps, out var errosHomolog, out _);
         await Assert.That(validoHomolog).IsTrue().Because(string.Join(" | ", errosHomolog));
     }
 
