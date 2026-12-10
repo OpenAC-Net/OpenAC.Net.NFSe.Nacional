@@ -208,7 +208,7 @@ public class TestEmissaoReformaTributaria
                 {
                     FinalidadeNFSe = RTCFinNFSe.Regular,
                     IndicadorUsoFinal = RTCIndFinal.Nao,
-                    CodigoIndicadorOperacao = "000001",
+                    CodigoIndicadorOperacao = "100301",
                     IndicadorDestinatario = RTCIndDest.ProprioTomador,
                     Valores = new RTCInfoValoresIBSCBS
                     {
@@ -314,7 +314,7 @@ public class TestEmissaoReformaTributaria
                 {
                     FinalidadeNFSe = RTCFinNFSe.Regular,
                     IndicadorUsoFinal = RTCIndFinal.Nao,
-                    CodigoIndicadorOperacao = "000001",
+                    CodigoIndicadorOperacao = "100301",
                     IndicadorDestinatario = RTCIndDest.Outro,
                     // Usa Tomador3 como destinatário diferente
                     Destinatario = SetupOpenNFSeNacional.ObterTomador("3").ToRTCInfoDest(),

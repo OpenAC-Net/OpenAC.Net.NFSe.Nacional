@@ -223,7 +223,7 @@ public class TestXmlSerialization
                 {
                     FinalidadeNFSe = RTCFinNFSe.Regular,
                     IndicadorDestinatario = RTCIndDest.ProprioTomador,
-                    CodigoIndicadorOperacao = "100001",
+                    CodigoIndicadorOperacao = "100301",
                     Valores = new RTCInfoValoresIBSCBS
                     {
                         Tributos = new RTCInfoTributosIBSCBS
@@ -244,7 +244,7 @@ public class TestXmlSerialization
         var xml = dps.GetXml();
         await Assert.That(xml).Contains("<IBSCBS");
         await Assert.That(xml).Contains("<finNFSe>0</finNFSe>");
-        await Assert.That(xml).Contains("<cIndOp>100001</cIndOp>");
+        await Assert.That(xml).Contains("<cIndOp>100301</cIndOp>");
         await Assert.That(xml).Contains("<CST>001</CST>");
         await Assert.That(xml).Contains("<cClassTrib>000001</cClassTrib>");
 
@@ -254,7 +254,7 @@ public class TestXmlSerialization
         await Assert.That(dpsLida).IsNotNull();
         await Assert.That(dpsLida!.Informacoes.IBSCBS).IsNotNull();
         await Assert.That(dpsLida.Informacoes.IBSCBS!.FinalidadeNFSe).IsEqualTo(RTCFinNFSe.Regular);
-        await Assert.That(dpsLida.Informacoes.IBSCBS.CodigoIndicadorOperacao).IsEqualTo("100001");
+        await Assert.That(dpsLida.Informacoes.IBSCBS.CodigoIndicadorOperacao).IsEqualTo("100301");
         await Assert.That(dpsLida.Informacoes.IBSCBS.Valores.Tributos.GrupoIBSCBS.CodigoSituacaoTributaria).IsEqualTo("001");
         await Assert.That(dpsLida.Informacoes.IBSCBS.Valores.Tributos.GrupoIBSCBS.CodigoClassificacaoTributaria).IsEqualTo("000001");
     }
@@ -286,7 +286,7 @@ public class TestXmlSerialization
                     ValoresServico = new ValoresServico { Valor = 5000m },
                     ValoresDeducaoReducao = new ValoresDeducaoReducao
                     {
-                        Documentos =
+                        Documentos = new()
                         {
                             new DocumentoDeducaoReducao
                             {
@@ -322,7 +322,8 @@ public class TestXmlSerialization
         var dpsLida = Dps.ReadFromXml(element);
 
         await Assert.That(dpsLida).IsNotNull();
-        var docs = dpsLida!.Informacoes.Valores.ValoresDeducaoReducao!.Documentos;
+        var docs = dpsLida!.Informacoes.Valores.ValoresDeducaoReducao!.Documentos
+            ?? throw new InvalidOperationException("Documentos de dedução não foram desserializados.");
         await Assert.That(docs.Count).IsEqualTo(2);
         await Assert.That(docs[0].TipoDeducaoReducao).IsEqualTo(TipoDeducaoReducao.Materiais);
         await Assert.That(docs[0].ChaveNFe).IsEqualTo("35260812345678000199550010000001231000000010");
@@ -401,12 +402,12 @@ public class TestXmlSerialization
             Versao = VersaoNFSe.Ve101,
             Informacoes = new InfDps
             {
-                TipoAmbiente = DFeTipoAmbiente.Homologacao,
-                DhEmissao = DateTime.Now,
+                TipoAmbiente = DFeTipoAmbiente.Producao,
+                DhEmissao = new DateTimeOffset(2026, 11, 23, 12, 0, 0, TimeSpan.FromHours(-3)),
                 LocalidadeEmitente = "3550308",
                 Serie = "1",
                 NumeroDps = "1001",
-                Competencia = DateTime.Today,
+                Competencia = new DateTime(2026, 11, 23),
                 TipoEmitente = EmitenteDps.Prestador,
                 Prestador = new PrestadorDps { CNPJ = "12ABC678000199" },
                 Tomador = new InfoPessoaNFSe
@@ -1040,8 +1041,8 @@ public class TestXmlSerialization
         await Assert.That(ibsCbsLido).IsNotNull();
         await Assert.That(ibsCbsLido!.CodigoLocalidadeIncidencia).IsEqualTo("3550308");
         await Assert.That(ibsCbsLido.PercentualRedutor).IsEqualTo(20m);
-        await Assert.That(ibsCbsLido.Valores.ValorBaseCalculo).IsEqualTo(2000m);
-        await Assert.That(ibsCbsLido.Totais.TotalCBS.ValorCBS).IsEqualTo(18.00m);
+        await Assert.That(ibsCbsLido.Valores!.ValorBaseCalculo).IsEqualTo(2000m);
+        await Assert.That(ibsCbsLido.Totais.TotalCBS!.ValorCBS).IsEqualTo(18.00m);
     }
 
     #endregion Modelos Isolados Tests

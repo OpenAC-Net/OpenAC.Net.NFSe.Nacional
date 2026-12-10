@@ -109,11 +109,63 @@ public static class ISSNetDps
     private static bool Adequar(XmlDocument documento, Dps dps)
     {
         var infDps = Filho(documento.DocumentElement, "infDPS");
+        if (infDps == null) return false;
+
         var servico = dps.Informacoes.Servico;
         var local = servico.Localidade;
         var alterado = false;
+        var ibscbs = Filho(infDps, "IBSCBS");
+
+        var finNfse = Filho(infDps, "finNFSe");
+        if (finNfse != null)
+        {
+            infDps.RemoveChild(finNfse);
+            if (ibscbs != null && Filho(ibscbs, "finNFSe") == null)
+                ibscbs.PrependChild(finNfse);
+            alterado = true;
+        }
+
+        var indDest = Filho(infDps, "indDest");
+        var dest = Filho(infDps, "dest");
+        if (indDest != null)
+        {
+            infDps.RemoveChild(indDest);
+            if (ibscbs != null)
+            {
+                Remover(ibscbs, "indDest");
+                ibscbs.InsertBefore(indDest, Filho(ibscbs, "dest") ?? Filho(ibscbs, "imovel") ?? Filho(ibscbs, "valores"));
+            }
+            alterado = true;
+        }
+
+        if (dest != null)
+        {
+            infDps.RemoveChild(dest);
+            if (ibscbs != null)
+            {
+                Remover(ibscbs, "dest");
+                ibscbs.InsertBefore(dest, Filho(ibscbs, "imovel") ?? Filho(ibscbs, "valores"));
+            }
+            alterado = true;
+        }
 
         var serv = Filho(infDps, "serv");
+        var cServ = Filho(serv, "cServ");
+        if (cServ != null)
+        {
+            var xDescServ = Filho(cServ, "xDescServ");
+            var cNbs = Filho(cServ, "cNBS") ?? Filho(cServ, "cIntContrib");
+            if (xDescServ != null && cNbs != null)
+            {
+                var filhos = cServ.ChildNodes.OfType<XmlElement>().ToList();
+                if (filhos.IndexOf(xDescServ) > filhos.IndexOf(cNbs))
+                {
+                    cServ.InsertBefore(xDescServ, cNbs);
+                    alterado = true;
+                }
+            }
+        }
+
         var obra = Filho(serv, "obra");
         if (obra != null)
         {
@@ -141,7 +193,7 @@ public static class ISSNetDps
             alterado |= AdequarEndereco(Filho(evento, "end"), servico.Evento?.Endereco, local, "atvEvento");
         }
 
-        var imovel = Filho(Filho(infDps, "IBSCBS"), "imovel");
+        var imovel = Filho(ibscbs, "imovel");
         if (imovel != null)
         {
             alterado |= Remover(imovel, "cCIB");

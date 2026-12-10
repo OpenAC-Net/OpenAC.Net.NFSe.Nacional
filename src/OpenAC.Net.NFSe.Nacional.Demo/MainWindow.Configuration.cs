@@ -35,11 +35,10 @@ public partial class MainWindow
         SignXmlCheck.IsChecked = configuration.Get("Assinar", true);
         ValidateSchemasCheck.IsChecked = configuration.Get("Validar", true);
         catalogPath = Path.Combine(DataDirectory, "Municipios.nfse");
-        if (File.Exists(catalogPath))
-        {
-            try { NFSeServiceManager.Instance.Load(catalogPath); }
-            catch (Exception exception) { ResultText.Text = "Não foi possível carregar o catálogo local: " + exception.Message; }
-        }
+        if (!File.Exists(catalogPath)) return;
+        
+        try { NFSeServiceManager.Instance.Load(catalogPath); }
+        catch (Exception exception) { ResultText.Text = "Não foi possível carregar o catálogo local: " + exception.Message; }
     }
 
     private void ConnectSettingsEvents()
@@ -74,8 +73,7 @@ public partial class MainWindow
         config.WebServices.ValidarSchemas = ValidateSchemasCheck.IsChecked == true;
         config.Certificados.Certificado = !string.IsNullOrWhiteSpace(CertificatePathText.Text) ? CertificatePathText.Text.Trim() : CertificateSerialText.Text?.Trim() ?? "";
         config.Certificados.Senha = CertificatePasswordText.Text ?? "";
-        var versionFolder = config.Geral.Versao == VersaoNFSe.Ve101 ? "1.01" : "1.00";
-        config.Arquivos.PathSchemas = string.IsNullOrWhiteSpace(SchemasPathText.Text) ? Path.Combine(AppContext.BaseDirectory, "Schemas", versionFolder) : SchemasPathText.Text.Trim();
+        config.Arquivos.PathSchemas = SchemasPathText.Text?.Trim() ?? "";
         config.Arquivos.VersaoSchema = config.Geral.Versao;
         config.Arquivos.PathNFSe = DocumentsPathText.Text ?? "";
         config.Arquivos.PathDps = Path.Combine(config.Arquivos.PathNFSe, "DPS");

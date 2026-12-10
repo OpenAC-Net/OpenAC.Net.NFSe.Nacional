@@ -1,8 +1,16 @@
 # OpenAC.Net.NFSe.Nacional.DANFSe.PDFSharp
 
-Biblioteca .NET para geração e impressão do **DANFSe (Documento Auxiliar da NFS-e) Padrão Nacional** em PDF utilizando **PDFsharp / PdfSharpCore** (100% Open Source, licença MIT).
+Biblioteca .NET para geração e impressão do **DANFSe (Documento Auxiliar da NFS-e) Padrão Nacional** em PDF utilizando **PDFsharp** (licença MIT).
 
 Compatível com a **Nota Técnica 008, versão 1.02, de 14/07/2026**, do Sistema Nacional da NFS-e (DANFSe v2.0 com suporte à Reforma Tributária IBS/CBS).
+
+## Instalação
+
+```bash
+dotnet add package OpenAC.Net.NFSe.Nacional.DANFSe.PDFSharp
+```
+
+Compatível com .NET Framework 4.6.2 e 4.8, .NET Standard 2.0 e .NET 8, 9, 10 e 11.
 
 ## Referência normativa
 
@@ -16,11 +24,13 @@ Os nomes e as siglas das UFs dos municípios brasileiros são resolvidos localme
 ## 🚀 Como usar
 
 ```csharp
+using System.IO;
 using OpenAC.Net.NFSe.Nacional.Common.Model;
 using OpenAC.Net.NFSe.Nacional.DANFSe.PDFSharp;
 using OpenAC.Net.NFSe.Nacional.DANFSe.PDFSharp.Configuracao;
 
-var nota = NotaFiscalServico.Load("nfse.xml");
+using var arquivo = File.OpenRead("nfse.xml");
+var nota = NotaFiscalServico.Load(arquivo);
 
 var config = new DANFSeNacionalConfig
 {
@@ -29,6 +39,7 @@ var config = new DANFSeNacionalConfig
     ExibirCanhoto = false
 };
 
+OpenDANFSeNacional.GerarPDF(nota, "danfse.pdf", config);
 ```
 
 ### 🔒 Criptografia e Proteção por Senha

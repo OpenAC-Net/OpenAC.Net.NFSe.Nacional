@@ -2,10 +2,14 @@ using System.Diagnostics;
 using System.Diagnostics.Metrics;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using OpenAC.Net.DFe.Core.Http;
 using OpenAC.Net.NFSe.Nacional.Common;
 using OpenAC.Net.NFSe.Nacional.Common.Model;
-using OpenAC.Net.NFSe.Nacional.Storage;
+using OpenAC.Net.DFe.Core.Storage;
 using OpenAC.Net.NFSe.Nacional.Web.Configuration;
+using OpenAC.Net.NFSe.Nacional.Web.Common;
+using OpenAC.Net.NFSe.Nacional.Web.Provider;
+using OpenAC.Net.NFSe.Nacional.Web.Transport;
 using OpenAC.Net.NFSe.Nacional.Web.Exception;
 using OpenAC.Net.NFSe.Nacional.Webservice;
 
@@ -13,8 +17,8 @@ namespace OpenAC.Net.NFSe.Nacional.Web.Client;
 
 internal sealed class OpenNFSeNacionalWebClient(
     ConfiguracaoNFSe configuracao,
-    INFSeHttpTransport transport,
-    INFSeDocumentStore documentStore,
+    IDFeHttpTransport transport,
+    IDFeDocumentStore documentStore,
     ILogger<OpenNFSeNacionalWebClient> logger,
     IOptions<OpenNFSeNacionalWebOptions> options,
     string? tenantId = null)
@@ -30,8 +34,12 @@ internal sealed class OpenNFSeNacionalWebClient(
 
     private readonly OpenNFSeNacionalWebOptions options = options.Value;
 
+    private readonly IDFeHttpTransport tenantTransport =
+        new NFSeTenantHttpTransport(transport, tenantId ?? NFSeTenant.Padrao);
+
     private NFSeWebserviceBase Provider() =>
-        NFSeServiceManager.Instance.GetProvider(configuracao, transport, documentStore);
+        NFSeServiceManager.Instance.GetProvider(configuracao, tenantTransport, documentStore,
+            () => NFSeWebCertificateResolver.Resolve(configuracao.Certificados));
 
     private async Task<T> ExecuteAsync<T>(string operation, CancellationToken cancellationToken,
         Func<NFSeWebserviceBase, CancellationToken, Task<T>> action)
@@ -44,7 +52,7 @@ internal sealed class OpenNFSeNacionalWebClient(
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(options.TimeoutsPorOperacao.TryGetValue(operation, out var operationTimeout)
             ? operationTimeout
-            : options.TimeoutOperacao);
+            : configuracao.WebServices.TimeoutOperacao);
         using var scope = logger.BeginScope(new Dictionary<string, object?>
         {
             ["NFSe.Operation"] = operation,
@@ -100,9 +108,14 @@ internal sealed class OpenNFSeNacionalWebClient(
         CancellationToken cancellationToken = default) =>
         ExecuteAsync(nameof(EnviarEventoAsync), cancellationToken, (p, ct) => p.EnviarEventoAsync(evento, ct));
 
-    public Task<NFSeResponse<RespostaConsultaDFe>> ConsultaNsuAsync(int nsu,
+    public Task<NFSeResponse<RespostaConsultaServicosMunicipais>> ConsultarServicosMunicipaisAsync(int codigoMunicipio,
+        DateTime competencia, CancellationToken cancellationToken = default) =>
+        ExecuteAsync(nameof(ConsultarServicosMunicipaisAsync), cancellationToken,
+            (p, ct) => p.ConsultarServicosMunicipaisAsync(codigoMunicipio, competencia, ct));
+
+    public Task<NFSeResponse<RespostaConsultaDFe>> ConsultaNsuAsync(int nsu, string? cnpjCpf = null,
         CancellationToken cancellationToken = default) =>
-        ExecuteAsync(nameof(ConsultaNsuAsync), cancellationToken, (p, ct) => p.ConsultaNsuAsync(nsu, ct));
+        ExecuteAsync(nameof(ConsultaNsuAsync), cancellationToken, (p, ct) => p.ConsultaNsuAsync(nsu, cnpjCpf, ct));
 
     public Task<NFSeResponse<RespostaConsultaDFe>> ConsultaChaveAsync(string chave,
         CancellationToken cancellationToken = default) =>

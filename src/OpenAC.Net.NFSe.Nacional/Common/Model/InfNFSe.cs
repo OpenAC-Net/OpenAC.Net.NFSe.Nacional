@@ -88,13 +88,13 @@ public sealed partial class InfNFSe
     /// <summary>
     /// Descrição do tributo municipal.
     /// </summary>
-    [DFeElement(TipoCampo.Str, "xTribMun", Min = 1, Max = 600, Ocorrencia = Ocorrencia.Obrigatoria)]
+    [DFeElement(TipoCampo.Str, "xTribMun", Min = 1, Max = 600, Ocorrencia = Ocorrencia.NaoObrigatoria)]
     public string? DescricaoTributoMunicipal { get; set; }
     
     /// <summary>
     /// Descrição do código NBS.
     /// </summary>
-    [DFeElement(TipoCampo.Str, "xNBS", Min = 1, Max = 600, Ocorrencia = Ocorrencia.Obrigatoria)]
+    [DFeElement(TipoCampo.Str, "xNBS", Min = 1, Max = 600, Ocorrencia = Ocorrencia.NaoObrigatoria)]
     public string? DescricaoCodNBS { get; set; }
     
     /// <summary>
@@ -108,6 +108,12 @@ public sealed partial class InfNFSe
     /// </summary>
     [DFeElement(TipoCampo.Enum, "ambGer", Ocorrencia = Ocorrencia.Obrigatoria)]
     public AmbienteGerador AmbienteGerador { get; set; }
+
+    /// <summary>
+    /// Versão da Calculadora de Tributos utilizada pela Sefin Nacional.
+    /// </summary>
+    [DFeElement(TipoCampo.Str, "verCalcIBSCBS", Min = 1, Max = 20, Ocorrencia = Ocorrencia.NaoObrigatoria)]
+    public string? VersaoCalculadoraIBSCBS { get; set; }
 
     /// <summary>
     /// Tipo de emissão da NFSe.

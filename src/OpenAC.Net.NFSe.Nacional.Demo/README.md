@@ -1,13 +1,15 @@
 # Demo Avalonia do OpenAC.Net.NFSe.Nacional
 
-Aplicação desktop em .NET 8 e Avalonia 12.1.4, com o tema azul e a navegação do demo
-OpenAC.Net.CTe. Funciona em Windows, Linux e macOS com o runtime .NET 8 instalado.
+Aplicação desktop em .NET 8 e .NET 11 com Avalonia, com o tema azul e a navegação do demo
+OpenAC.Net.CTe. Funciona em Windows, Linux e macOS com o runtime da versão escolhida.
 
-A partir de `src`:
+Execute o demo a partir de `src` com o SDK .NET 11.
 
 ```bash
-dotnet run --project OpenAC.Net.NFSe.Nacional.Demo
+dotnet run --project OpenAC.Net.NFSe.Nacional.Demo --framework net11.0
 ```
+
+Para executar em .NET 8, use `--framework net8.0`.
 
 ## Configuração
 
@@ -16,9 +18,10 @@ um certificado com chave privada no repositório do usuário. Configure o códig
 o CPF/CNPJ e a inscrição municipal do prestador, a versão e o ambiente.
 O demo inicia em **homologação**, versão **1.01**.
 
-Os schemas são copiados para a saída com a biblioteca. Deixe o campo de schemas vazio
-para usar automaticamente `Schemas/1.00` ou `Schemas/1.01`, conforme a versão selecionada.
-Para provedores com schemas próprios, selecione a pasta correspondente.
+Os schemas são copiados para a saída com a biblioteca. Para validar XML, selecione
+no campo de schemas a pasta que contém diretamente os XSDs do leiaute desejado.
+Para a ISSNet, selecione a pasta que contém `ISSNet_v1.01.xsd`. Para enviar eventos
+pela ISSNet, inclua nessa pasta também o XSD do pedido de evento e suas dependências.
 
 **Salvar configurações** grava `nfse.config` no diretório local de dados do usuário,
 em `OpenAC.Net/NFSe.Nacional.Demo`. O caminho completo aparece na tela.
