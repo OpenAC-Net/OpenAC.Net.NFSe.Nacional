@@ -94,13 +94,13 @@ public sealed partial class RTCInfoTributosIBSCBS : DFeParentItem<RTCInfoTributo
             grupoIBSCBS.Parent = Parent;
     }
 
-    internal bool ShouldSerializeCodigoSituacaoTributaria() => Parent?.UsarLayoutNovo101 ?? true;
+    internal bool ShouldSerializeCodigoSituacaoTributaria() => Parent?.UsarLeiauteNt009 ?? true;
 
-    internal bool ShouldSerializeCodigoClassificacaoTributaria() => Parent?.UsarLayoutNovo101 ?? true;
+    internal bool ShouldSerializeCodigoClassificacaoTributaria() => Parent?.UsarLeiauteNt009 ?? true;
 
     internal bool ShouldSerializeGrupoIBSCBS()
     {
-        if (!(Parent?.UsarLayoutNovo101 ?? true))
+        if (!(Parent?.UsarLeiauteNt009 ?? true))
             return true;
 
         return !string.IsNullOrEmpty(GrupoIBSCBS.CodigoCreditoPresumido) ||

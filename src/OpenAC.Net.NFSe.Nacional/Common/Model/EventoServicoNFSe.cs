@@ -94,7 +94,7 @@ public sealed partial class EventoServicoNFSe : DFeParentItem<EventoServicoNFSe,
     /// </summary>
     public bool ShouldSerializeEndereco() => IdEvento.IsEmpty();
 
-    internal bool ShouldSerializeCodigoMunicipio() => Parent?.UsarLayoutRelease2 ?? true;
+    internal bool ShouldSerializeCodigoMunicipio() => Parent?.UsarLeiauteNacionalNt009 ?? true;
     
     #endregion Methods
 }

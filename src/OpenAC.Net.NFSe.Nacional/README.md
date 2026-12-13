@@ -41,6 +41,8 @@ Console.WriteLine(resposta.Sucesso ? "DPS enviada com sucesso." : "Falha no envi
 
 ## Operações disponíveis
 
+Em produção, `VersaoNFSe.Ve101` usa os endereços do leiaute anterior. Para usar a SEFIN Nacional v1.02, selecione `VersaoNFSe.Ve102` em `Configuracoes.Geral.Versao` e no documento. Os XSDs oficiais de 08/12/2026 acompanham a biblioteca para Produção e Homologação. Quando `PathSchemas` estiver preenchido, indique a pasta de XSDs do contrato selecionado. No catálogo de municípios, cada bloco `Ambiente` pode identificar a versão com `<Versao>1.02</Versao>` antes de `<Enderecos>`. Os blocos sem versão continuam válidos para cadastros legados. [Documentação oficial de produção](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual)
+
 Consulte uma NFS-e por chave com `ConsultaChaveAsync` ou obtenha os documentos distribuídos pelo ADN com `ConsultaNsuAsync`. Para consultar os códigos de serviço parametrizados no município no Ambiente Nacional, use `ConsultarServicosMunicipaisAsync` com o código IBGE e a data de competência.
 
 Use `EnviarEventoAsync` para transmitir um evento, como o cancelamento. O envio em lote e o download do DANFSe pelo webservice dependem do provedor configurado.

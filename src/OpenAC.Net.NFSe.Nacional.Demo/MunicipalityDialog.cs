@@ -60,7 +60,8 @@ internal sealed class MunicipalityDialog : Window
             panel.Children.Add(update);
             foreach (var type in Enum.GetValues<TipoUrl>())
             {
-                var value = service?.Ambientes.FirstOrDefault(item => item.Ambiente == environment)?.Enderecos.GetValueOrDefault(type) ?? "";
+                var value = service?.Ambientes.FirstOrDefault(item => item.Ambiente == environment &&
+                    (item.Versao == null || item.Versao == VersaoNFSe.Ve101))?.Enderecos.GetValueOrDefault(type) ?? "";
                 var input = new TextBox { Name = $"{environment}_{type}", Text = value, PlaceholderText = "URL base do serviço (opcional)" };
                 addresses.Add((environment, type), input);
                 var field = new StackPanel { Spacing = 5 };
@@ -99,10 +100,16 @@ internal sealed class MunicipalityDialog : Window
             };
             foreach (var environment in new[] { DFeTipoAmbiente.Homologacao, DFeTipoAmbiente.Producao })
             {
-                var target = new NFSeEnvironment { Ambiente = environment };
+                var anterior = original?.Ambientes.FirstOrDefault(item => item.Ambiente == environment &&
+                    (item.Versao == null || item.Versao == VersaoNFSe.Ve101));
+                var target = new NFSeEnvironment { Ambiente = environment, Versao = anterior?.Versao };
                 foreach (var type in Enum.GetValues<TipoUrl>()) target.Enderecos[type] = addresses[(environment, type)].Text?.Trim() ?? "";
                 result.Ambientes.Add(target);
             }
+            if (original != null)
+                foreach (var ambienteVersionado in original.Ambientes.Where(item => item.Versao is not (null or VersaoNFSe.Ve101)))
+                    result.Ambientes.Add(ambienteVersionado);
+
             MunicipalityCatalog.Validate(result, NFSeServiceManager.Instance.Services.Webservices, original);
             Close(result);
         }

@@ -420,7 +420,7 @@ public class SilTecnologiaWebService : NFSeWebserviceBase
     /// <exception cref="InvalidOperationException">Quando o endpoint não está configurado.</exception>
     private string ObterUrl()
     {
-        var ambiente = ServiceInfo[Configuracao.WebServices.Ambiente];
+        var ambiente = ServiceInfo[Configuracao.WebServices.Ambiente, Configuracao.Geral.Versao];
         if (!ambiente.Enderecos.TryGetValue(TipoUrl.Enviar, out var url) || url.IsEmpty())
             throw new InvalidOperationException("Endpoint SOAP do provedor SIL Tecnologia não configurado (TipoUrl.Enviar).");
 

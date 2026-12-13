@@ -33,6 +33,9 @@ using OpenAC.Net.DFe.Core.Storage;
 using OpenAC.Net.DFe.Core.Http;
 using System;
 using System.Globalization;
+using System.IO;
+using OpenAC.Net.DFe.Core.Extensions;
+using OpenAC.Net.DFe.Core.Common;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -75,6 +78,47 @@ public class NacionalWebservice : NFSeWebserviceBase
 
     #region Methods
 
+    private string ObterUrlNacional(TipoUrl tipo, VersaoNFSe? versaoDocumento = null)
+    {
+        var versao = Configuracao.Geral.Versao;
+        if (versaoDocumento.HasValue && versaoDocumento.Value != versao)
+            throw new InvalidOperationException("A versão do XML deve corresponder ao endpoint nacional selecionado.");
+
+        var ambiente = Configuracao.WebServices.Ambiente;
+        var cadastro = ServiceInfo[ambiente, versao];
+        if (versao != VersaoNFSe.Ve102)
+            return cadastro[tipo];
+
+        if (cadastro.Enderecos.TryGetValue(tipo, out var url) && !string.IsNullOrWhiteSpace(url))
+            return url;
+
+        throw new InvalidOperationException($"Endpoint nacional 1.02 não cadastrado para {tipo} em {ambiente}.");
+    }
+
+    private static void ValidarVersaoXml(string xml, VersaoNFSe versao)
+    {
+        if (string.IsNullOrWhiteSpace(xml) || (string?)XElement.Parse(xml).Attribute("versao") != versao.GetDFeValue())
+            throw new InvalidOperationException("O XML recebido para envio deve estar na versão do endpoint nacional selecionado.");
+    }
+
+    private void ValidarSchemaNacional(SchemaNFSe schema, string xml, VersaoNFSe versao)
+    {
+        var pasta = Configuracao.Arquivos.PathSchemas;
+        if (string.IsNullOrWhiteSpace(pasta))
+        {
+            pasta = Path.Combine(AppContext.BaseDirectory, "Schemas", versao.GetDFeValue());
+            if (versao != VersaoNFSe.Ve100)
+            {
+                var ambiente = Configuracao.WebServices.Ambiente == DFeTipoAmbiente.Homologacao
+                    ? "Homologacao"
+                    : "Producao";
+                pasta = Path.Combine(pasta, ambiente);
+            }
+        }
+
+        ValidarSchema(NFSeArquivoConfig.GetSchema(schema, versao, pasta), xml, versao);
+    }
+
     #region DANFSe
 
     /// <summary>
@@ -87,7 +131,7 @@ public class NacionalWebservice : NFSeWebserviceBase
     {
         this.Log().Debug($"Webservice: [DANFSe][Envio] - {chave}");
 
-        var url = ServiceInfo[Configuracao.WebServices.Ambiente][TipoUrl.DownloadDanfse];
+        var url = ObterUrlNacional(TipoUrl.DownloadDanfse);
         using var httpResponse = await SendAsync(null, HttpMethod.Get, $"{url}/danfse/{chave}", cancellationToken: cancellationToken);
 
         this.Log().Debug($"Webservice: [DANFSe][Resposta] - {httpResponse.StatusCode}");
@@ -106,7 +150,7 @@ public class NacionalWebservice : NFSeWebserviceBase
         var data = competencia.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         this.Log().Debug($"Webservice: [ConsultaServicosMunicipais][Envio] - {municipio} {data}");
 
-        var url = ServiceInfo[Configuracao.WebServices.Ambiente][TipoUrl.ParametrosMunicipais];
+        var url = ObterUrlNacional(TipoUrl.ParametrosMunicipais);
         if (string.IsNullOrWhiteSpace(url))
             throw OperacaoNaoSuportada(nameof(ConsultarServicosMunicipaisAsync));
 
@@ -134,7 +178,7 @@ public class NacionalWebservice : NFSeWebserviceBase
     {
         this.Log().Debug($"Webservice: [ConsultaNsu][Envio] - {nsu} {cnpjCpf}");
 
-        var url = ServiceInfo[Configuracao.WebServices.Ambiente][TipoUrl.ConsultarNsu];
+        var url = ObterUrlNacional(TipoUrl.ConsultarNsu);
         var query = "";
         if (!string.IsNullOrWhiteSpace(cnpjCpf))
         {
@@ -168,7 +212,7 @@ public class NacionalWebservice : NFSeWebserviceBase
     {
         this.Log().Debug($"Webservice: [ConsultaChave][Envio] - {chave}");
 
-        var url = ServiceInfo[Configuracao.WebServices.Ambiente][TipoUrl.ConsultarChave];
+        var url = ObterUrlNacional(TipoUrl.ConsultarChave);
         using var httpResponse = await SendAsync(null, HttpMethod.Get, $"{url}/NFSe/{chave}/Eventos", cancellationToken: cancellationToken);
 
         var strResponse = await LerRespostaAsync(httpResponse, cancellationToken);
@@ -194,7 +238,7 @@ public class NacionalWebservice : NFSeWebserviceBase
     {
         this.Log().Debug($"Webservice: [ConsultaChaveDps][Envio] - {id}");
 
-        var url = ServiceInfo[Configuracao.WebServices.Ambiente][TipoUrl.ConsultarChaveDps];
+        var url = ObterUrlNacional(TipoUrl.ConsultarChaveDps);
         using var httpResponse = await SendAsync(null, HttpMethod.Get, $"{url}/dps/{id}", cancellationToken: cancellationToken);
 
         var strResponse = await LerRespostaAsync(httpResponse, cancellationToken);
@@ -216,7 +260,7 @@ public class NacionalWebservice : NFSeWebserviceBase
     {
         this.Log().Debug($"Webservice: [ConsultaExisteDps][Envio] - {id}");
 
-        var url = ServiceInfo[Configuracao.WebServices.Ambiente][TipoUrl.ConsultaExisteDps];
+        var url = ObterUrlNacional(TipoUrl.ConsultaExisteDps);
         using var httpResponse = await SendAsync(null, HttpMethod.Head, $"{url}/dps/{id}", cancellationToken: cancellationToken);
 
         var strResponse = await LerRespostaAsync(httpResponse, cancellationToken);
@@ -241,9 +285,19 @@ public class NacionalWebservice : NFSeWebserviceBase
     public override async Task<NFSeResponse<RespostaEnvioEvento>> EnviarEventoAsync(PedidoRegistroEvento evento, CancellationToken cancellationToken = default)
     {
         if (Configuracao.Geral.AssinarXml)
+            evento.DefinirVersaoPadrao(Configuracao.Geral.Versao);
+
+        var url = ObterUrlNacional(TipoUrl.EnviarEvento, evento.Versao);
+        if (evento.Informacoes.TipoAmbiente != Configuracao.WebServices.Ambiente)
+            throw new InvalidOperationException("O ambiente do evento deve corresponder ao endpoint nacional selecionado.");
+
+        if (Configuracao.Geral.AssinarXml)
             evento.Assinar(Configuracao);
 
-        ValidarSchema(SchemaNFSe.Evento, evento.Xml, evento.Versao);
+        if (!Configuracao.Geral.AssinarXml)
+            ValidarVersaoXml(evento.Xml, evento.Versao);
+
+        ValidarSchemaNacional(SchemaNFSe.Evento, evento.Xml, evento.Versao);
 
         var documento = evento.Informacoes.CPFAutor ?? evento.Informacoes.CNPJAutor;
 
@@ -267,7 +321,6 @@ public class NacionalWebservice : NFSeWebserviceBase
         await GravarArquivoEmDiscoAsync(strEnvio, $"Evento-{prefixoNomeArquivoDps}-env.json",
             documento, cancellationToken);
 
-        var url = ServiceInfo[Configuracao.WebServices.Ambiente][TipoUrl.EnviarEvento];
         using var httpResponse = await SendAsync(content, HttpMethod.Post, $"{url}/nfse/{evento.Informacoes.ChNFSe}/eventos", cancellationToken: cancellationToken);
 
         var strResponse = await LerRespostaAsync(httpResponse, cancellationToken);
@@ -304,7 +357,7 @@ public class NacionalWebservice : NFSeWebserviceBase
     {
         this.Log().Debug($"Webservice: [ConsultaEvento][Envio] - {chaveAcesso}, {tipoEvento}, {numSeqEvento}");
 
-        var url = ServiceInfo[Configuracao.WebServices.Ambiente][TipoUrl.ConsultarEvento];
+        var url = ObterUrlNacional(TipoUrl.ConsultarEvento);
         var httpResponse = await SendAsync(null, HttpMethod.Get, $"{url}/nfse/{chaveAcesso}/eventos/{tipoEvento}/{numSeqEvento}", cancellationToken: cancellationToken);
 
         var strResponse = await LerRespostaAsync(httpResponse, cancellationToken);
@@ -329,14 +382,24 @@ public class NacionalWebservice : NFSeWebserviceBase
     public override async Task<NFSeResponse<RespostaEnvioDps>> EnviarAsync(Dps dps, CancellationToken cancellationToken = default)
     {
         if (Configuracao.Geral.AssinarXml)
+            dps.DefinirVersaoPadrao(Configuracao.Geral.Versao);
+
+        var url = ObterUrlNacional(TipoUrl.Enviar, dps.Versao);
+        if (dps.Informacoes.TipoAmbiente != Configuracao.WebServices.Ambiente)
+            throw new InvalidOperationException("O ambiente da DPS deve corresponder ao endpoint nacional selecionado.");
+
+        if (Configuracao.Geral.AssinarXml)
         {
             this.Log().Debug("Webservice: [Enviar] - Assinando DPS");
             dps.Assinar(Configuracao);
         }
         else
+        {
             this.Log().Debug("Webservice: [Enviar] - Assinatura da DPS desativada (AssinarXml = false)");
+            ValidarVersaoXml(dps.Xml, dps.Versao);
+        }
 
-        ValidarSchema(SchemaNFSe.DPS, dps.Xml, dps.Versao);
+        ValidarSchemaNacional(SchemaNFSe.DPS, dps.Xml, dps.Versao);
 
         var emitente = dps.Informacoes.ObterEmitente();
         var documento = emitente?.CNPJ ?? emitente?.CPF;
@@ -360,7 +423,6 @@ public class NacionalWebservice : NFSeWebserviceBase
 
         await GravarArquivoEmDiscoAsync(strEnvio, $"Enviar-{prefixoNomeArquivoDps}-env.json", documento, cancellationToken);
 
-        var url = ServiceInfo[Configuracao.WebServices.Ambiente][TipoUrl.Enviar];
         using var httpResponse = await SendAsync(content, HttpMethod.Post, $"{url}/nfse", cancellationToken: cancellationToken);
 
         var strResponse = await LerRespostaAsync(httpResponse, cancellationToken);

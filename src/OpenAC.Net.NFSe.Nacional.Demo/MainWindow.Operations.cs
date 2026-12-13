@@ -280,8 +280,8 @@ internal sealed class LoadedDocument(string name, string xml, object value, stri
     {
         var root = XDocument.Parse(xml).Root ?? throw new ArgumentException("XML vazio.");
         var version = (string?)root.Attribute("versao");
-        if (version is not ("1.00" or "1.01"))
-            throw new ArgumentException($"{name}: versão não suportada. Use 1.00 ou 1.01.");
+        if (version is not ("1.00" or "1.01" or "1.02"))
+            throw new ArgumentException($"{name}: versão não suportada. Use 1.00, 1.01 ou 1.02.");
         using var stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(xml));
         return root.Name.LocalName switch
         {

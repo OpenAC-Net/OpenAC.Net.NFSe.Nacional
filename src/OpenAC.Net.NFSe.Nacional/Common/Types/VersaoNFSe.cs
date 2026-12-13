@@ -43,9 +43,14 @@ public enum VersaoNFSe
     /// </summary>
     [DFeEnum("1.00")]
     Ve100,
+
     /// <summary>
     /// Versão 1.01 do padrão NFSe.
     /// </summary>
     [DFeEnum("1.01")]
-    Ve101
+    Ve101,
+
+    /// <summary>Versão 1.02 do padrão nacional (NT 009).</summary>
+    [DFeEnum("1.02")]
+    Ve102
 }

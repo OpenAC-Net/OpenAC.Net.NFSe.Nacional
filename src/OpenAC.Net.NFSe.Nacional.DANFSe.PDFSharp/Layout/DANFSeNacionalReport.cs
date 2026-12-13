@@ -1010,13 +1010,15 @@ internal sealed class DANFSeNacionalReport
         _ => nota.Informacoes.SituacaoNFSe.ToString()
     };
 
-    private string ObterFinalidade() =>
-        (nota.Informacoes.Dps.Informacoes.IBSCBS?.FinalidadeNFSe ??
-         (nota.Informacoes.Dps.Versao == VersaoNFSe.Ve101 ? nota.Informacoes.Dps.Informacoes.FinalidadeNFSe : null)) switch
-        {
-            RTCFinNFSe.Regular => "NFS-e regular",
-            _ => "-"
-        };
+    private string ObterFinalidade()
+    {
+        var dps = nota.Informacoes.Dps;
+        var finalidade = dps.Versao is VersaoNFSe.Ve101 or VersaoNFSe.Ve102
+            ? dps.Informacoes.FinalidadeNFSe
+            : dps.Informacoes.IBSCBS?.FinalidadeNFSe;
+
+        return finalidade == RTCFinNFSe.Regular ? "NFS-e regular" : "-";
+    }
 
     private static string ObterDescricaoEmitente(EmitenteDps emitente) => emitente switch
     {

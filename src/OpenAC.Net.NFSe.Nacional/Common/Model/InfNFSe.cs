@@ -151,6 +151,10 @@ public sealed partial class InfNFSe
     [DFeElement("emit", Ocorrencia = Ocorrencia.Obrigatoria)]
     public EmitenteNFSe Emitente { get; set; } = new();
     
+    /// <summary>Dados do representante informados pela Sefin na NFS-e v1.02.</summary>
+    [DFeElement("emitRepres", Ocorrencia = Ocorrencia.NaoObrigatoria)]
+    public EmitenteRepresentanteNFSe? EmitenteRepresentante { get; set; }
+
     /// <summary>
     /// Valores da NFSe.
     /// </summary>

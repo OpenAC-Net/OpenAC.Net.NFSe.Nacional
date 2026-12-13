@@ -22,6 +22,7 @@
 using System;
 using System.Collections.Generic;
 using OpenAC.Net.DFe.Core.Attributes;
+using OpenAC.Net.DFe.Core.Collection;
 using OpenAC.Net.DFe.Core.Serializer;
 
 namespace OpenAC.Net.NFSe.Nacional.Common.Model;
@@ -29,7 +30,7 @@ namespace OpenAC.Net.NFSe.Nacional.Common.Model;
 /// <summary>
 /// Informações de operações condominiais (TCRTCInfoCondominios).
 /// </summary>
-public sealed partial class RTCInfoCondominios
+public sealed partial class RTCInfoCondominios : DFeParentItem<RTCInfoCondominios, InfDps>
 {
     /// <summary>Data de vencimento original dos valores condominiais.</summary>
     [DFeElement(TipoCampo.Dat, "dVencOrig", Ocorrencia = Ocorrencia.Obrigatoria, Ordem = 1)]
@@ -40,6 +41,19 @@ public sealed partial class RTCInfoCondominios
     public List<RTCCobrancaCondominio> Cobrancas { get; set; } = new();
 
     /// <summary>Descontos concedidos nas cobranças condominiais.</summary>
-    [DFeCollection("gDesconto", MinSize = 0, MaxSize = 10, Ocorrencia = Ocorrencia.NaoObrigatoria, Ordem = 3)]
+    [DFeIgnore]
     public List<RTCDescontoCondominio> Descontos { get; set; } = new();
+
+    [DFeCollection("gDesconto", MinSize = 0, MaxSize = 10, Ocorrencia = Ocorrencia.NaoObrigatoria, Ordem = 3)]
+    internal List<RTCDescontoCondominio> DescontosXml
+    {
+        get
+        {
+            foreach (var desconto in Descontos)
+                desconto.Parent = Parent;
+
+            return Descontos;
+        }
+        set => Descontos = value;
+    }
 }

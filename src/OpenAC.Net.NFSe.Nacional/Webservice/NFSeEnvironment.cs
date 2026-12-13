@@ -32,6 +32,10 @@ public sealed partial class NFSeEnvironment
     [DFeAttribute(TipoCampo.Enum, "Tipo")]
     public DFeTipoAmbiente Ambiente { get; set; }
 
+    /// <summary>Versão do leiaute deste ambiente. Quando omitida, os endereços são os legados.</summary>
+    [DFeElement(TipoCampo.Enum, "Versao", Ocorrencia = Ocorrencia.NaoObrigatoria)]
+    public VersaoNFSe? Versao { get; set; }
+
     /// <summary>
     /// Obtém ou define o dicionário de endereços dos serviços por tipo de URL.
     /// </summary>

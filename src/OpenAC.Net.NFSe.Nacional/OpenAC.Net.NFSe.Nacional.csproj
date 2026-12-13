@@ -53,6 +53,9 @@
         <None Update="Schemas\1.01\**\*.*">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
+        <None Update="Schemas\1.02\**\*.*">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </None>
         <None Update="Schemas\ISSNet\**\*.*">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
@@ -80,6 +83,10 @@
         <None Include="Schemas\1.01\**\*.*">
             <Pack>True</Pack>
             <PackagePath>content\Schemas\1.01</PackagePath>
+        </None>
+        <None Include="Schemas\1.02\**\*.*">
+            <Pack>True</Pack>
+            <PackagePath>content\Schemas\1.02</PackagePath>
         </None>
         <None Include="Schemas\ISSNet\**\*.*">
             <Pack>True</Pack>

@@ -53,7 +53,7 @@ public sealed partial class InformacoesServico : DFeParentItem<InformacoesServic
     public string? CodTributacaoMunicipio { get; set; }
 
     /// <summary>
-    /// Projeta <see cref="Descricao"/> na posição anterior a <c>cNBS</c> quando o layout anterior (1.00 ou Produção 1.01 antes de 07/12/2026) estiver ativo.
+    /// Projeta <see cref="Descricao"/> na posição anterior a <c>cNBS</c> quando o layout anterior (1.00 ou Produção 1.01 da NT 004) estiver ativo.
     /// </summary>
     [DFeElement(TipoCampo.Str, "xDescServ", Min = 1, Max = 2000, Ocorrencia = Ocorrencia.Obrigatoria, Ordem = 3)]
     internal string DescricaoLayoutAnterior
@@ -80,7 +80,7 @@ public sealed partial class InformacoesServico : DFeParentItem<InformacoesServic
     [DFeElement(TipoCampo.Str, "xDescServ", Min = 1, Max = 2000, Ocorrencia = Ocorrencia.Obrigatoria, Ordem = 6)]
     public string Descricao { get; set; } = string.Empty;
 
-    internal bool ShouldSerializeDescricaoLayoutAnterior() => !(Parent?.UsarLayoutNovo101 ?? false);
+    internal bool ShouldSerializeDescricaoLayoutAnterior() => !(Parent?.UsarLeiauteNt009 ?? false);
 
-    internal bool ShouldSerializeDescricao() => Parent?.UsarLayoutNovo101 ?? false;
+    internal bool ShouldSerializeDescricao() => Parent?.UsarLeiauteNt009 ?? false;
 }

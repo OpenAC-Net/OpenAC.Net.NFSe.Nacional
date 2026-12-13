@@ -166,13 +166,15 @@ public sealed class NFSeArquivoConfig : DFeArquivosConfigBase<SchemaNFSe>
     /// <param name="schema">O tipo de esquema.</param>
     /// <returns>O caminho para o arquivo de esquema.</returns>
     /// <exception cref="ArgumentOutOfRangeException">Lançada quando o tipo de esquema não é reconhecido.</exception>
-    public override string GetSchema(SchemaNFSe schema)
+    public override string GetSchema(SchemaNFSe schema) => GetSchema(schema, VersaoSchema, PathSchemas);
+
+    internal static string GetSchema(SchemaNFSe schema, VersaoNFSe versao, string pasta)
     {
-        var dfeVersion = VersaoSchema.GetDFeValue();
+        var dfeVersion = versao.GetDFeValue();
         return schema switch
         {
-            SchemaNFSe.DPS => Path.Combine(PathSchemas, $"DPS_v{dfeVersion}.xsd") ,
-            SchemaNFSe.Evento => Path.Combine(PathSchemas, $"pedRegEvento_v{dfeVersion}.xsd"),
+            SchemaNFSe.DPS => Path.Combine(pasta, $"DPS_v{dfeVersion}.xsd") ,
+            SchemaNFSe.Evento => Path.Combine(pasta, $"pedRegEvento_v{dfeVersion}.xsd"),
             _ => throw new ArgumentOutOfRangeException(nameof(schema), schema, null)
         };
     }

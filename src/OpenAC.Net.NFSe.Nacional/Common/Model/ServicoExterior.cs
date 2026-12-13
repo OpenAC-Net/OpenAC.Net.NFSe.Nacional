@@ -131,13 +131,13 @@ public sealed partial class ServicoExterior : DFeParentItem<ServicoExterior, Inf
     [DFeElement(TipoCampo.StrNumber, "nContCambio", Min = 1, Max = 20, Ocorrencia = Ocorrencia.NaoObrigatoria)]
     public string? NumeroContratoCambio { get; set; }
 
-    internal bool ShouldSerializeValorServico() => !(Parent?.UsarLayoutRelease2 ?? false);
-    internal bool ShouldSerializeNumeroDeclaracaoImportacao() => !(Parent?.UsarLayoutRelease2 ?? false);
-    internal bool ShouldSerializeNumeroRegistroExportacao() => !(Parent?.UsarLayoutRelease2 ?? false);
+    internal bool ShouldSerializeValorServico() => !(Parent?.UsarLeiauteNacionalNt009 ?? false);
+    internal bool ShouldSerializeNumeroDeclaracaoImportacao() => !(Parent?.UsarLeiauteNacionalNt009 ?? false);
+    internal bool ShouldSerializeNumeroRegistroExportacao() => !(Parent?.UsarLeiauteNacionalNt009 ?? false);
 
-    internal bool ShouldSerializeNumeroFatura() => Parent?.UsarLayoutRelease2 ?? true;
-    internal bool ShouldSerializeValorFatura() => Parent?.UsarLayoutRelease2 ?? true;
-    internal bool ShouldSerializeNumeroDuimp() => Parent?.UsarLayoutRelease2 ?? true;
-    internal bool ShouldSerializeNumeroDue() => Parent?.UsarLayoutRelease2 ?? true;
-    internal bool ShouldSerializeNumeroContratoCambio() => Parent?.UsarLayoutRelease2 ?? true;
+    internal bool ShouldSerializeNumeroFatura() => Parent?.UsarLeiauteNacionalNt009 ?? true;
+    internal bool ShouldSerializeValorFatura() => Parent?.UsarLeiauteNacionalNt009 ?? true;
+    internal bool ShouldSerializeNumeroDuimp() => Parent?.UsarLeiauteNacionalNt009 ?? true;
+    internal bool ShouldSerializeNumeroDue() => Parent?.UsarLeiauteNacionalNt009 ?? true;
+    internal bool ShouldSerializeNumeroContratoCambio() => Parent?.UsarLeiauteNacionalNt009 ?? true;
 }

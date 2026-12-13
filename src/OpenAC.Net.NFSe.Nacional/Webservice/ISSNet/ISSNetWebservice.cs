@@ -466,7 +466,7 @@ public class ISSNetWebService : NacionalWebservice
 
         await GravarArquivoEmDiscoAsync(xmlEnvio, $"{nomeArquivo}-env.xml", documento, cancellationToken);
 
-        var url = ServiceInfo[Configuracao.WebServices.Ambiente][TipoUrl.Enviar] ?? throw new InvalidOperationException("URL de envio não encontrada na configuração do serviço.");
+        var url = ServiceInfo[Configuracao.WebServices.Ambiente, Configuracao.Geral.Versao][TipoUrl.Enviar] ?? throw new InvalidOperationException("URL de envio não encontrada na configuração do serviço.");
         using var httpResponse = await SendAsync(content, HttpMethod.Post, $"{url}/nfse.asmx", cancellationToken: cancellationToken);
 
         var strResponse = await LerRespostaAsync(httpResponse, cancellationToken);

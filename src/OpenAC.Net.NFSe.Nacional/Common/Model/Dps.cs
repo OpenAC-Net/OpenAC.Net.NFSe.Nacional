@@ -49,6 +49,7 @@ public sealed partial class Dps : DFeSignDocument<Dps>
 {
     #region Fields
 
+    private VersaoNFSe? versao;
     private InfDps informacoes = null!;
 
     #endregion Fields
@@ -71,7 +72,11 @@ public sealed partial class Dps : DFeSignDocument<Dps>
     /// Obtém ou define a versão do layout do DPS.
     /// </summary>
     [DFeAttribute(TipoCampo.Enum, "versao", Ocorrencia = Ocorrencia.Obrigatoria)]
-    public VersaoNFSe Versao { get; set; } = VersaoNFSe.Ve100;
+    public VersaoNFSe Versao
+    {
+        get => versao ?? VersaoNFSe.Ve100;
+        set => versao = value;
+    }
 
     /// <summary>
     /// Obtém ou define as informações do DPS.
@@ -92,6 +97,8 @@ public sealed partial class Dps : DFeSignDocument<Dps>
     #endregion Properties
 
     #region Methods
+
+    internal void DefinirVersaoPadrao(VersaoNFSe versaoPadrao) => versao ??= versaoPadrao;
 
     /// <summary>
     /// Assina o documento DPS utilizando as configurações fornecidas.
@@ -114,6 +121,8 @@ public sealed partial class Dps : DFeSignDocument<Dps>
     public void Assinar(ConfiguracaoNFSe configuracao, DFeSaveOptions options)
     {
         Informacoes.UsarLayoutMunicipal = configuracao.WebServices.Provedor != NFSeProvider.Nacional;
+        if (!Informacoes.UsarLayoutMunicipal)
+            DefinirVersaoPadrao(configuracao.Geral.Versao);
         GerarId();
         AssinarDocumento(configuracao.Certificados.ObterCertificado(), options, false);
     }

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Reflection;
 using System.Security.Cryptography.X509Certificates;
 using OpenAC.Net.DFe.Core.Http;
@@ -43,7 +42,8 @@ public sealed partial class NFSeServiceManager
                 NFSeProvider.Nacional, new Dictionary<VersaoNFSe, Type>
                 {
                     { VersaoNFSe.Ve100, typeof(NacionalWebservice) },
-                    { VersaoNFSe.Ve101, typeof(NacionalWebservice) }
+                    { VersaoNFSe.Ve101, typeof(NacionalWebservice) },
+                    { VersaoNFSe.Ve102, typeof(NacionalWebservice) }
                 }
             },
             {
@@ -145,14 +145,21 @@ public sealed partial class NFSeServiceManager
     /// <param name="stream">O stream.</param>
     public void Save(Stream stream)
     {
-        foreach (var value in Enum.GetValues(typeof(TipoUrl)).Cast<TipoUrl>())
+        var versoes = (VersaoNFSe[])Enum.GetValues(typeof(VersaoNFSe));
+        var tipos = (TipoUrl[])Enum.GetValues(typeof(TipoUrl));
+        foreach (var versao in versoes)
         {
-            foreach (var m in Services.Webservices)
+            foreach (var municipio in Services.Webservices)
             {
-                if (!m[DFeTipoAmbiente.Homologacao].Enderecos.ContainsKey(value))
-                    m[DFeTipoAmbiente.Homologacao].Enderecos.Add(value, string.Empty);
-                if (!m[DFeTipoAmbiente.Producao].Enderecos.ContainsKey(value))
-                    m[DFeTipoAmbiente.Producao].Enderecos.Add(value, string.Empty);
+                var homologacao = municipio[DFeTipoAmbiente.Homologacao, versao].Enderecos;
+                var producao = municipio[DFeTipoAmbiente.Producao, versao].Enderecos;
+                foreach (var tipo in tipos)
+                {
+                    if (!homologacao.ContainsKey(tipo))
+                        homologacao.Add(tipo, string.Empty);
+                    if (!producao.ContainsKey(tipo))
+                        producao.Add(tipo, string.Empty);
+                }
             }
         }
 
@@ -169,7 +176,8 @@ public sealed partial class NFSeServiceManager
         if (path.IsEmpty())
         {
             var assembly = Assembly.GetExecutingAssembly();
-            using var resourceStream = assembly.GetManifestResourceStream("OpenAC.Net.NFSe.Nacional.Resources.Municipios.nfse");
+            using var resourceStream =
+                assembly.GetManifestResourceStream("OpenAC.Net.NFSe.Nacional.Resources.Municipios.nfse");
             if (resourceStream != null)
             {
                 buffer = new byte[resourceStream.Length];
@@ -205,7 +213,7 @@ public sealed partial class NFSeServiceManager
     public NFSeWebserviceBase GetProvider(ConfiguracaoNFSe config, IDFeHttpTransport? httpTransport = null,
         IDFeDocumentStore? documentStore = null, Func<X509Certificate2?>? certificateLoader = null)
     {
-        var serviceInfo = Services[config.WebServices.CodigoMunicipio] ?? 
+        var serviceInfo = Services[config.WebServices.CodigoMunicipio] ??
                           throw new OpenException("Serviço não encontrado para o município informado!");
 
         var providerType = Providers[serviceInfo.Provider][config.Geral.Versao];

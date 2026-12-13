@@ -1,3 +1,4 @@
+using OpenAC.Net.NFSe.Nacional.Common.Types;
 using Avalonia.Platform.Storage;
 using OpenAC.Net.DFe.Core.Common;
 using OpenAC.Net.NFSe.Nacional.Webservice;
@@ -63,7 +64,7 @@ public partial class MainWindow
     {
         var selectedCode = (ServiceList.SelectedItem as MunicipalityItem)?.Code;
         var search = ServiceSearchText.Text?.Trim() ?? "";
-        var items = NFSeServiceManager.Instance.Services.Webservices.OrderBy(service => service.Nome)
+        var items = NFSeServiceManager.Instance.Services.Webservices.OrderBy(service => service.Nome, StringComparer.OrdinalIgnoreCase)
             .Select(service => new MunicipalityItem(service))
             .Where(item => $"{item.Code} {item.Name} {item.State} {item.Provider}".Contains(search, StringComparison.OrdinalIgnoreCase)).ToArray();
         ServiceList.ItemsSource = items;
@@ -115,8 +116,12 @@ public partial class MainWindow
         foreach (var service in catalog.Webservices)
         {
             foreach (var environment in new[] { DFeTipoAmbiente.Homologacao, DFeTipoAmbiente.Producao })
-                if (service.Ambientes.Count(item => item.Ambiente == environment) != 1)
-                    throw new ArgumentException($"{service.Nome}: é necessário um ambiente de homologação e um de produção.");
+                if (service.Ambientes.Count(item => item.Ambiente == environment &&
+                    (item.Versao == null || item.Versao == VersaoNFSe.Ve101)) != 1)
+                    throw new ArgumentException($"{service.Nome}: é necessário um cadastro legado para homologação e outro para produção.");
+
+            if (service.Ambientes.GroupBy(item => (item.Ambiente, item.Versao)).Any(group => group.Count() > 1))
+                throw new ArgumentException($"{service.Nome}: o catálogo contém ambientes duplicados para a mesma versão.");
         }
     }
 }
