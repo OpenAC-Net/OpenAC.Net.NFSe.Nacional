@@ -46,7 +46,7 @@ public sealed partial class ConfiguracaoNFSe : DFeConfigBase<NFSeGeralConfig, NF
     public ConfiguracaoNFSe()
     {
         WebServices = new NFSeWebserviceConfig();
-        Geral = new NFSeGeralConfig();
+        Geral = new NFSeGeralConfig(WebServices);
         Certificados = new NFSeCertificadoConfig();
         Arquivos = new NFSeArquivoConfig();
     }

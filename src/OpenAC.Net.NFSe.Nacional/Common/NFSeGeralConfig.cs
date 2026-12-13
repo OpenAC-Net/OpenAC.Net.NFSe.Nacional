@@ -40,6 +40,19 @@ namespace OpenAC.Net.NFSe.Nacional.Common;
 /// </summary>
 public sealed class NFSeGeralConfig : DFeGeralConfigBase
 {
+    private readonly NFSeWebserviceConfig? webServices;
+    private VersaoNFSe? versao;
+
+    /// <summary>Inicializa uma configuração geral independente.</summary>
+    public NFSeGeralConfig()
+    {
+    }
+
+    internal NFSeGeralConfig(NFSeWebserviceConfig webServices)
+    {
+        this.webServices = webServices;
+    }
+
     #region Properties
 
     /// <summary>
@@ -50,7 +63,13 @@ public sealed class NFSeGeralConfig : DFeGeralConfigBase
     /// Para usar 1.02, defina explicitamente <see cref="VersaoNFSe.Ve102"/>.
     /// Nos provedores municipais, o padrão é 1.00.
     /// </value>
-    public VersaoNFSe Versao { get; set; } = VersaoNFSe.Ve101;
+    public VersaoNFSe Versao
+    {
+        get => versao ?? (webServices != null && webServices.Provedor != NFSeProvider.Nacional
+            ? VersaoNFSe.Ve100
+            : VersaoNFSe.Ve101);
+        set => versao = value;
+    }
 
     /// <summary>
     /// Define se deve assinar o xml ou se sera recebido assinado.
