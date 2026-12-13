@@ -43,6 +43,7 @@ namespace OpenAC.Net.NFSe.Nacional.Common.Model;
 public sealed partial class RTCInfoIBSCBS : DFeParentItem<RTCInfoIBSCBS, InfDps>
 {
     private RTCInfoImovel? imovel;
+    private RTCInfoCondominios? condominios;
     private RTCInfoValoresIBSCBS valores = null!;
 
     /// <summary>
@@ -152,7 +153,16 @@ public sealed partial class RTCInfoIBSCBS : DFeParentItem<RTCInfoIBSCBS, InfDps>
     /// Dados das operações condominiais do código de tributação nacional 99.05.01.
     /// </summary>
     [DFeElement("condominios", Ocorrencia = Ocorrencia.NaoObrigatoria, Ordem = 11)]
-    public RTCInfoCondominios? Condominios { get; set; }
+    public RTCInfoCondominios? Condominios
+    {
+        get => condominios;
+        set
+        {
+            condominios = value;
+            if (condominios != null)
+                condominios.Parent = Parent;
+        }
+    }
 
     /// <summary>
     /// Grupo de informações relativas aos valores do serviço prestado para IBS e CBS (valores).
@@ -175,6 +185,8 @@ public sealed partial class RTCInfoIBSCBS : DFeParentItem<RTCInfoIBSCBS, InfDps>
     {
         if (imovel != null && imovel.Parent != Parent)
             imovel.Parent = Parent;
+        if (condominios != null && condominios.Parent != Parent)
+            condominios.Parent = Parent;
         if (valores != null && valores.Parent != Parent)
             valores.Parent = Parent;
     }

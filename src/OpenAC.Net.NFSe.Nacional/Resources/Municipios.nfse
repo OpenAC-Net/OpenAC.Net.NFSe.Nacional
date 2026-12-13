@@ -7,6 +7,7 @@
 			<UF>EX</UF>
 			<Ambientes>
 				<Ambiente Tipo="2">
+					<Versao>1.01</Versao>
 					<Enderecos>
 						<Endereco Tipo="Enviar">https://sefin.producaorestrita.nfse.gov.br/SefinNacional</Endereco>
 						<Endereco Tipo="EnviarEvento">https://sefin.producaorestrita.nfse.gov.br/SefinNacional</Endereco>
@@ -19,7 +20,17 @@
 						<Endereco Tipo="ConsultarEvento">https://sefin.producaorestrita.nfse.gov.br/SefinNacional</Endereco>
 					</Enderecos>
 				</Ambiente>
+				<Ambiente Tipo="2">
+					<Versao>1.02</Versao>
+					<Enderecos>
+						<Endereco Tipo="ConsultarNsu">https://adn.producaorestrita.nfse.gov.br/contribuintes</Endereco>
+						<Endereco Tipo="ConsultarChave">https://adn.producaorestrita.nfse.gov.br/contribuintes</Endereco>
+						<Endereco Tipo="DownloadDanfse">https://adn.producaorestrita.nfse.gov.br</Endereco>
+						<Endereco Tipo="ParametrosMunicipais">https://adn.producaorestrita.nfse.gov.br/parametrizacao</Endereco>
+					</Enderecos>
+				</Ambiente>
 				<Ambiente Tipo="1">
+					<Versao>1.01</Versao>
 					<Enderecos>
 						<Endereco Tipo="Enviar">https://sefin.nfse.gov.br/sefinnacional</Endereco>
 						<Endereco Tipo="EnviarEvento">https://sefin.nfse.gov.br/sefinnacional</Endereco>
@@ -30,6 +41,20 @@
 						<Endereco Tipo="ConsultarChaveDps">https://sefin.nfse.gov.br/sefinnacional</Endereco>
 						<Endereco Tipo="ConsultaExisteDps">https://sefin.nfse.gov.br/sefinnacional</Endereco>
 						<Endereco Tipo="ConsultarEvento">https://sefin.nfse.gov.br/sefinnacional</Endereco>
+					</Enderecos>
+				</Ambiente>
+				<Ambiente Tipo="1">
+					<Versao>1.02</Versao>
+					<Enderecos>
+						<Endereco Tipo="Enviar">https://sefin.nfse.gov.br/v2</Endereco>
+						<Endereco Tipo="EnviarEvento">https://sefin.nfse.gov.br/v2</Endereco>
+						<Endereco Tipo="ConsultarChaveDps">https://sefin.nfse.gov.br/v2</Endereco>
+						<Endereco Tipo="ConsultaExisteDps">https://sefin.nfse.gov.br/v2</Endereco>
+						<Endereco Tipo="ConsultarEvento">https://sefin.nfse.gov.br/v2</Endereco>
+						<Endereco Tipo="ConsultarNsu">https://adn.nfse.gov.br/contribuintes</Endereco>
+						<Endereco Tipo="ConsultarChave">https://adn.nfse.gov.br/contribuintes</Endereco>
+						<Endereco Tipo="DownloadDanfse">https://adn.nfse.gov.br</Endereco>
+						<Endereco Tipo="ParametrosMunicipais">https://adn.nfse.gov.br/parametrizacao</Endereco>
 					</Enderecos>
 				</Ambiente>
 			</Ambientes>

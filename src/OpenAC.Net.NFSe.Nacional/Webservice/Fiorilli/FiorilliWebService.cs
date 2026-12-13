@@ -462,7 +462,7 @@ public class FiorilliWebService : NFSeWebserviceBase
     /// <exception cref="InvalidOperationException">Quando o endpoint não está configurado.</exception>
     private string ObterUrl()
     {
-        var ambiente = ServiceInfo[Configuracao.WebServices.Ambiente];
+        var ambiente = ServiceInfo[Configuracao.WebServices.Ambiente, Configuracao.Geral.Versao];
         if (!ambiente.Enderecos.TryGetValue(TipoUrl.Enviar, out var url) || string.IsNullOrEmpty(url))
             throw new InvalidOperationException("Endpoint SOAP do provedor Fiorilli não configurado (TipoUrl.Enviar).");
 

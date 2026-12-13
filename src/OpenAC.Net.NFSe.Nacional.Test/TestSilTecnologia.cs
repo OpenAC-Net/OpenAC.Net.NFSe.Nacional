@@ -209,8 +209,8 @@ public class TestSilTecnologia
 
         await Assert.That(servico).IsNotNull();
         await Assert.That(servico!.Provider).IsEqualTo(NFSeProvider.SilTecnologia);
-        await Assert.That(servico[DFeTipoAmbiente.Homologacao].Enderecos[TipoUrl.Enviar]).IsEqualTo(UrlHomologacao);
-        await Assert.That(servico[DFeTipoAmbiente.Producao].Enderecos[TipoUrl.Enviar])
+        await Assert.That(servico[DFeTipoAmbiente.Homologacao, VersaoNFSe.Ve101].Enderecos[TipoUrl.Enviar]).IsEqualTo(UrlHomologacao);
+        await Assert.That(servico[DFeTipoAmbiente.Producao, VersaoNFSe.Ve101].Enderecos[TipoUrl.Enviar])
             .IsEqualTo("https://tributario.bauru.sp.gov.br/services/NotaFiscalNacional");
     }
 

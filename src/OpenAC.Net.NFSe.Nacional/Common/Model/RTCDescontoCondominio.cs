@@ -21,6 +21,7 @@
 
 using OpenAC.Net.NFSe.Nacional.Common.Types;
 using OpenAC.Net.DFe.Core.Attributes;
+using OpenAC.Net.DFe.Core.Collection;
 using OpenAC.Net.DFe.Core.Serializer;
 
 namespace OpenAC.Net.NFSe.Nacional.Common.Model;
@@ -28,7 +29,7 @@ namespace OpenAC.Net.NFSe.Nacional.Common.Model;
 /// <summary>
 /// Desconto concedido pelo condomínio (TCRTCDescontoCondominio).
 /// </summary>
-public sealed partial class RTCDescontoCondominio
+public sealed partial class RTCDescontoCondominio : DFeParentItem<RTCDescontoCondominio, InfDps>
 {
     /// <summary>Tipo do desconto aplicado.</summary>
     [DFeElement(TipoCampo.Enum, "tpDesconto", Ocorrencia = Ocorrencia.Obrigatoria, Ordem = 1)]
@@ -41,4 +42,15 @@ public sealed partial class RTCDescontoCondominio
     /// <summary>Descrição do tipo de desconto aplicado pelo condomínio.</summary>
     [DFeElement(TipoCampo.Str, "xTpDesconto", Min = 1, Max = 150, Ocorrencia = Ocorrencia.Obrigatoria, Ordem = 3)]
     public string DescricaoTipoDesconto { get; set; } = string.Empty;
+
+    [DFeElement(TipoCampo.De2, "vDesconto", Min = 4, Max = 18, Ocorrencia = Ocorrencia.Obrigatoria, Ordem = 4)]
+    internal decimal ValorDescontoV102
+    {
+        get => ValorDesconto;
+        set => ValorDesconto = value;
+    }
+
+    internal bool ShouldSerializeValorDesconto() => !ShouldSerializeValorDescontoV102();
+
+    internal bool ShouldSerializeValorDescontoV102() => Parent?.Parent?.Versao == VersaoNFSe.Ve102;
 }

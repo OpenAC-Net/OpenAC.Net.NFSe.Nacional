@@ -34,6 +34,7 @@ using OpenAC.Net.DFe.Core.Common;
 using OpenAC.Net.DFe.Core.Document;
 using OpenAC.Net.DFe.Core.Serializer;
 using OpenAC.Net.NFSe.Nacional.Common.Types;
+using OpenAC.Net.NFSe.Nacional.Webservice;
 
 namespace OpenAC.Net.NFSe.Nacional.Common.Model;
 
@@ -44,6 +45,8 @@ namespace OpenAC.Net.NFSe.Nacional.Common.Model;
 [DFeRoot("pedRegEvento", Namespace = "http://www.sped.fazenda.gov.br/nfse")]
 public sealed partial class PedidoRegistroEvento : DFeSignDocument<PedidoRegistroEvento>
 {
+    private VersaoNFSe? versao;
+
     #region Constructors
 
     /// <summary>
@@ -62,7 +65,11 @@ public sealed partial class PedidoRegistroEvento : DFeSignDocument<PedidoRegistr
     /// Versão do layout do pedido.
     /// </summary>
     [DFeAttribute(TipoCampo.Enum, "versao", Ocorrencia = Ocorrencia.Obrigatoria)]
-    public VersaoNFSe Versao { get; set; } = VersaoNFSe.Ve100;
+    public VersaoNFSe Versao
+    {
+        get => versao ?? VersaoNFSe.Ve100;
+        set => versao = value;
+    }
 
     /// <summary>
     /// Informações do pedido de registro de evento.
@@ -74,6 +81,8 @@ public sealed partial class PedidoRegistroEvento : DFeSignDocument<PedidoRegistr
     
     #region Methods
 
+    internal void DefinirVersaoPadrao(VersaoNFSe versaoPadrao) => versao ??= versaoPadrao;
+
     /// <summary>
     /// Realiza a assinatura digital do pedido utilizando as configurações fornecidas.
     /// </summary>
@@ -84,7 +93,7 @@ public sealed partial class PedidoRegistroEvento : DFeSignDocument<PedidoRegistr
         if (configuracao.Geral.RetirarAcentos)
             options |= DFeSaveOptions.RemoveAccents;
         
-        AssinarDocumento(configuracao.Certificados.ObterCertificado(), options, false);
+        Assinar(configuracao, options);
     }
 
     /// <summary>
@@ -94,6 +103,9 @@ public sealed partial class PedidoRegistroEvento : DFeSignDocument<PedidoRegistr
     /// <param name="options">Opções de salvamento do documento.</param>
     public void Assinar(ConfiguracaoNFSe configuracao, DFeSaveOptions options)
     {
+        if (configuracao.WebServices.Provedor == NFSeProvider.Nacional)
+            DefinirVersaoPadrao(configuracao.Geral.Versao);
+
         AssinarDocumento(configuracao.Certificados.ObterCertificado(), options, false);
     }
 

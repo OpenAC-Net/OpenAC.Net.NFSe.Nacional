@@ -1050,6 +1050,41 @@ public class TestXmlSerialization
     #region Webservice Services Tests
 
     [Test]
+    public async Task NFSeServiceInfo_SelecionaVersaoExplicitaAntesDoCadastroLegado()
+    {
+        var cadastro = NFSeServices.Load("""
+            <NFSeServices xmlns="https://www.openac.net.br/">
+              <Services>
+                <serviceInfo Id="-1">
+                  <Ambientes>
+                    <Ambiente Tipo="1"><Enderecos><Endereco Tipo="Enviar">https://nfse.test/legado</Endereco></Enderecos></Ambiente>
+                    <Ambiente Tipo="1"><Versao>1.00</Versao><Enderecos><Endereco Tipo="Enviar">https://nfse.test/100</Endereco></Enderecos></Ambiente>
+                    <Ambiente Tipo="1"><Versao>1.01</Versao><Enderecos><Endereco Tipo="Enviar">https://nfse.test/101</Endereco></Enderecos></Ambiente>
+                    <Ambiente Tipo="1"><Versao>1.02</Versao><Enderecos><Endereco Tipo="Enviar">https://nfse.test/102</Endereco></Enderecos></Ambiente>
+                    <Ambiente Tipo="2"><Enderecos><Endereco Tipo="Enviar">https://nfse.test/homologacao</Endereco></Enderecos></Ambiente>
+                  </Ambientes>
+                </serviceInfo>
+              </Services>
+            </NFSeServices>
+            """)[-1]!;
+        var producao = DFeTipoAmbiente.Producao;
+        var homologacao = DFeTipoAmbiente.Homologacao;
+
+        await Assert.That(cadastro[producao, VersaoNFSe.Ve100][TipoUrl.Enviar]).IsEqualTo("https://nfse.test/100");
+        await Assert.That(cadastro[producao, VersaoNFSe.Ve101][TipoUrl.Enviar]).IsEqualTo("https://nfse.test/101");
+        await Assert.That(cadastro[producao, VersaoNFSe.Ve102][TipoUrl.Enviar]).IsEqualTo("https://nfse.test/102");
+        await Assert.That(cadastro[homologacao, VersaoNFSe.Ve100][TipoUrl.Enviar]).IsEqualTo("https://nfse.test/homologacao");
+        await Assert.That(cadastro[homologacao, VersaoNFSe.Ve101][TipoUrl.Enviar]).IsEqualTo("https://nfse.test/homologacao");
+        await Assert.That(() => { _ = cadastro[homologacao, VersaoNFSe.Ve102]; }).Throws<InvalidOperationException>();
+
+        cadastro.Ambientes.Remove(cadastro[producao, VersaoNFSe.Ve100]);
+        await Assert.That(cadastro[producao, VersaoNFSe.Ve100][TipoUrl.Enviar]).IsEqualTo("https://nfse.test/legado");
+
+        cadastro.Ambientes.Remove(cadastro.Ambientes.Single(item => item.Ambiente == producao && item.Versao == null));
+        await Assert.That(() => { _ = cadastro[producao, VersaoNFSe.Ve100]; }).Throws<InvalidOperationException>();
+    }
+
+    [Test]
     public async Task NFSeServices_CarregamentoDoRecursoEmbutido()
     {
         var manager = NFSeServiceManager.Instance;
@@ -1066,6 +1101,9 @@ public class TestXmlSerialization
         var doisCorregos = manager.Services.Webservices.FirstOrDefault(w => w.Codigo == 3514106);
         await Assert.That(doisCorregos).IsNotNull();
         await Assert.That(doisCorregos!.Nome).Contains("DOIS CÓRREGOS");
+        var homologacaoLegada = doisCorregos[DFeTipoAmbiente.Homologacao, VersaoNFSe.Ve101];
+        await Assert.That(homologacaoLegada.Versao).IsNull();
+        await Assert.That(homologacaoLegada[TipoUrl.Enviar]).IsEqualTo("https://producaorestrita.simplissweb.com.br");
     }
 
     #endregion Webservice Services Tests

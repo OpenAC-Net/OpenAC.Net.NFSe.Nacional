@@ -32,6 +32,10 @@ public sealed partial class NFSeEnvironment
     [DFeAttribute(TipoCampo.Enum, "Tipo")]
     public DFeTipoAmbiente Ambiente { get; set; }
 
+    /// <summary>Versão do leiaute deste ambiente. Quando omitida, os endereços são os legados.</summary>
+    [DFeElement(TipoCampo.Enum, "Versao", Ocorrencia = Ocorrencia.NaoObrigatoria)]
+    public VersaoNFSe? Versao { get; set; }
+
     /// <summary>
     /// Obtém ou define o dicionário de endereços dos serviços por tipo de URL.
     /// </summary>
@@ -43,14 +47,6 @@ public sealed partial class NFSeEnvironment
     [DFeDictionaryKey(TipoCampo.Enum, "Tipo", AsAttribute = true)]
     [DFeDictionaryValue(TipoCampo.Str, "Endereco")]
     public Dictionary<TipoUrl, string> Enderecos { get; set; } = new();
-
-    /// <summary>
-    /// Endereços nacionais da versão 1.02, cadastrados separadamente dos endpoints legados.
-    /// </summary>
-    [DFeDictionary("EnderecosV102")]
-    [DFeDictionaryKey(TipoCampo.Enum, "Tipo", AsAttribute = true)]
-    [DFeDictionaryValue(TipoCampo.Str, "Endereco")]
-    public Dictionary<TipoUrl, string> EnderecosV102 { get; set; } = new();
 
     #endregion Properties
 }

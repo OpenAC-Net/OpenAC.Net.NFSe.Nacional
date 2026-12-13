@@ -85,7 +85,7 @@ public class SimplISSWebService : NacionalWebservice
 
         await GravarArquivoEmDiscoAsync(strEnvio, $"Enviar-{dps.Informacoes.NumeroDps:000000}-env.json", documento);
 
-        var url = ServiceInfo[Configuracao.WebServices.Ambiente][TipoUrl.Enviar] ?? throw new InvalidOperationException("URL de envio não encontrada na configuração do serviço.");
+        var url = ServiceInfo[Configuracao.WebServices.Ambiente, Configuracao.Geral.Versao][TipoUrl.Enviar] ?? throw new InvalidOperationException("URL de envio não encontrada na configuração do serviço.");
         using var httpResponse = await SendAsync(content, HttpMethod.Post, $"{url}/nfse", cancellationToken: cancellationToken);
 
         var strResponse = await LerRespostaAsync(httpResponse, cancellationToken);
@@ -116,7 +116,7 @@ public class SimplISSWebService : NacionalWebservice
 
         await GravarArquivoEmDiscoAsync(strEnvio, $"Evento-{evento.Informacoes.ChNFSe}{evento.Informacoes.Evento}-env.json", documento, cancellationToken);
 
-        var url = ServiceInfo[Configuracao.WebServices.Ambiente][TipoUrl.EnviarEvento] ?? throw new InvalidOperationException("URL de envio não encontrada na configuração do serviço.");
+        var url = ServiceInfo[Configuracao.WebServices.Ambiente, Configuracao.Geral.Versao][TipoUrl.EnviarEvento] ?? throw new InvalidOperationException("URL de envio não encontrada na configuração do serviço.");
         using var httpResponse = await SendAsync(content, HttpMethod.Post, $"{url}/nfse/{evento.Informacoes.ChNFSe}/eventos", cancellationToken: cancellationToken);
 
         var strResponse = await LerRespostaAsync(httpResponse, cancellationToken);
