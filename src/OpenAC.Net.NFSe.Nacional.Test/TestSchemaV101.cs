@@ -261,7 +261,7 @@ public class TestSchemaV101
     }
 
     [Test]
-    public async Task DpsProducao_AntesEAPartirDe07Dez2026_AlternaLayoutAutomaticamente()
+    public async Task DpsProducao_AntesEDepoisDe07Dez2026_SempreUsaLayoutAntigo()
     {
         // 1. Produção antes de 07/12/2026 -> Layout Produção (xDescServ antes de cNBS, sem finNFSe em infDPS, gIBSCBS em trib)
         var dpsAntes = MontarDps();
@@ -295,7 +295,7 @@ public class TestSchemaV101
         var validoProducao = XmlSchemaValidation.ValidarXml(XmlSemAssinatura(xmlAntes), CaminhoSchemaDpsProducao, out var errosProd, out _);
         await Assert.That(validoProducao).IsTrue().Because(string.Join(" | ", errosProd));
 
-        // 2. Produção a partir de 07/12/2026 -> Layout unificado com Homologação (xDescServ no fim de cServ, finNFSe em infDPS, CST/cClassTrib direto em trib)
+        // 2. Produção a partir de 07/12/2026 -> Continua no layout Produção (a data de emissão não altera o layout)
         var dpsDepois = MontarDps();
         dpsDepois.Informacoes.TipoAmbiente = DFeTipoAmbiente.Producao;
         dpsDepois.Informacoes.DhEmissao = new DateTimeOffset(2026, 12, 7, 0, 0, 0, TimeSpan.FromHours(-3));
@@ -321,11 +321,11 @@ public class TestSchemaV101
         var xmlDepois = dpsDepois.GetXml();
         var cServDepois = XElement.Parse(xmlDepois).Descendants().Single(e => e.Name.LocalName == "cServ");
         var ordemDepois = string.Join(",", cServDepois.Elements().Select(e => e.Name.LocalName));
-        await Assert.That(ordemDepois).IsEqualTo("cTribNac,cTribMun,cNBS,cIntContrib,xDescServ");
-        await Assert.That(xmlDepois).DoesNotContain("<gIBSCBS>");
+        await Assert.That(ordemDepois).IsEqualTo("cTribNac,cTribMun,xDescServ,cNBS,cIntContrib");
+        await Assert.That(xmlDepois).Contains("<gIBSCBS>");
 
-        var validoHomolog = XmlSchemaValidation.ValidarXml(XmlSemAssinatura(xmlDepois), CaminhoSchemaDps, out var errosHomolog, out _);
-        await Assert.That(validoHomolog).IsTrue().Because(string.Join(" | ", errosHomolog));
+        var validoProducaoDepois = XmlSchemaValidation.ValidarXml(XmlSemAssinatura(xmlDepois), CaminhoSchemaDpsProducao, out var errosProdDepois, out _);
+        await Assert.That(validoProducaoDepois).IsTrue().Because(string.Join(" | ", errosProdDepois));
     }
 
     [Test]
