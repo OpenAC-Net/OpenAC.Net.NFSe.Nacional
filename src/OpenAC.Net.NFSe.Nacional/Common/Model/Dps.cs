@@ -113,7 +113,7 @@ public sealed partial class Dps : DFeSignDocument<Dps>
     /// <param name="options">Opções de salvamento do documento.</param>
     public void Assinar(ConfiguracaoNFSe configuracao, DFeSaveOptions options)
     {
-        Informacoes.UsarLayoutMunicipal = configuracao.WebServices.Provedor != NFSeProvider.Nacional;
+        Informacoes.UsarLayoutMunicipal = !configuracao.WebServices.ForcarEmissaoAmbienteNacional && configuracao.WebServices.Provedor != NFSeProvider.Nacional;
         GerarId();
         AssinarDocumento(configuracao.Certificados.ObterCertificado(), options, false);
     }
