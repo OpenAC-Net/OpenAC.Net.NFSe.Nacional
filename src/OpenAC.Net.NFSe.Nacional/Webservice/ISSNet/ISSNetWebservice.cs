@@ -487,7 +487,7 @@ public class ISSNetWebService : NacionalWebservice
     {
         if (!Configuracao.WebServices.ValidarSchemas) return;
 
-        var schema = Path.Combine(Configuracao.Arquivos.PathSchemas, ISSNetDps.ArquivoSchema);
+        var schema = Path.Combine(Configuracao.Arquivos.PathSchemas, ISSNetDps.PastaSchema, ISSNetDps.VersaoSchema, ISSNetDps.ArquivoSchema);
         ValidarSchema(schema, xmlEnvio, versao);
     }
 
