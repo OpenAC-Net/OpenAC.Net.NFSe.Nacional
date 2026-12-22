@@ -1026,23 +1026,27 @@ internal sealed class DANFSeNacionalReport
         _ => emitente.ToString()
     };
 
-    private static string ObterTotaisAproximadosTributos(TotalTributos total)
+    private static string ObterTotaisAproximadosTributos(TotalTributos? total)
     {
         var federal = "-";
         var estadual = "-";
         var municipal = "-";
 
-        if (total.ValorTotal != null)
+        if (total?.ValorTotal != null)
         {
             federal = $"R$ {FormatarMoeda(total.ValorTotal.TotalFederal)}";
             estadual = $"R$ {FormatarMoeda(total.ValorTotal.TotalEstadual)}";
             municipal = $"R$ {FormatarMoeda(total.ValorTotal.TotalMunicipal)}";
         }
-        else if (total.PorcentagemTotal != null)
+        else if (total?.PorcentagemTotal != null)
         {
             federal = FormatarPercentual(total.PorcentagemTotal.TotalFederal);
             estadual = FormatarPercentual(total.PorcentagemTotal.TotalEstadual);
             municipal = FormatarPercentual(total.PorcentagemTotal.TotalMunicipal);
+        }
+        else if (total?.PercetualSimples != null)
+        {
+            return $"Totais Aproximados dos Tributos cfe. Lei nº 12.741/2012: Alíquota no Simples Nacional: {FormatarPercentual(total.PercetualSimples.Value)}";
         }
 
         return $"Totais Aproximados dos Tributos cfe. Lei nº 12.741/2012: Federais: {federal}; " +

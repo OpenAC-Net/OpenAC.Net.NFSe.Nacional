@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text;
 using OpenAC.Net.NFSe.Nacional.Common.Model;
 using OpenAC.Net.NFSe.Nacional.Common.Types;
@@ -480,6 +481,145 @@ public class TestDANFSePDF
         using var pdfDoc = PdfSharp.Pdf.IO.PdfReader.Open(readMs, PdfSharp.Pdf.IO.PdfDocumentOpenMode.Import);
 
         await Assert.That(pdfDoc.PageCount).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task GerarPDF_ComTotaisTributosSimplesNacional_GeraPdfValido()
+    {
+        var nota = CriarNotaExemplo();
+        nota.Informacoes.Dps.Informacoes.Valores.Tributos.Total = new TotalTributos
+        {
+            PercetualSimples = 17.42m
+        };
+
+        var bytes = OpenDANFSeNacional.GerarPDF(nota);
+
+        await Assert.That(bytes).IsNotNull();
+        await Assert.That(bytes.Length).IsGreaterThan(1000);
+        await Assert.That(Encoding.ASCII.GetString(bytes, 0, 4)).IsEqualTo("%PDF");
+    }
+
+    [Test]
+    public async Task GerarPDF_ComTotaisTributosSegregadosPercentual_GeraPdfValido()
+    {
+        var nota = CriarNotaExemplo();
+        nota.Informacoes.Dps.Informacoes.Valores.Tributos.Total = new TotalTributos
+        {
+            PorcentagemTotal = new PorcentagemTotalTributos
+            {
+                TotalFederal = 13.45m,
+                TotalEstadual = 0m,
+                TotalMunicipal = 3.97m
+            }
+        };
+
+        var bytes = OpenDANFSeNacional.GerarPDF(nota);
+
+        await Assert.That(bytes).IsNotNull();
+        await Assert.That(bytes.Length).IsGreaterThan(1000);
+        await Assert.That(Encoding.ASCII.GetString(bytes, 0, 4)).IsEqualTo("%PDF");
+    }
+
+    [Test]
+    public async Task GerarPDF_ComTotaisTributosSegregadosValor_GeraPdfValido()
+    {
+        var nota = CriarNotaExemplo();
+        nota.Informacoes.Dps.Informacoes.Valores.Tributos.Total = new TotalTributos
+        {
+            ValorTotal = new ValorTotalTributos
+            {
+                TotalFederal = 201.75m,
+                TotalEstadual = 0m,
+                TotalMunicipal = 59.55m
+            }
+        };
+
+        var bytes = OpenDANFSeNacional.GerarPDF(nota);
+
+        await Assert.That(bytes).IsNotNull();
+        await Assert.That(bytes.Length).IsGreaterThan(1000);
+        await Assert.That(Encoding.ASCII.GetString(bytes, 0, 4)).IsEqualTo("%PDF");
+    }
+
+    [Test]
+    public async Task ObterTotaisAproximadosTributos_ComPercentualSimplesNacional_InformaAliquotaDoSimples()
+    {
+        var total = new TotalTributos { PercetualSimples = 17.42m };
+
+        var texto = ObterTotaisAproximadosTributos(total);
+
+        await Assert.That(texto).IsEqualTo("Totais Aproximados dos Tributos cfe. Lei nº 12.741/2012: Alíquota no Simples Nacional: 17,42 %");
+    }
+
+    [Test]
+    public async Task ObterTotaisAproximadosTributos_ComPercentualSimplesComUmaCasa_FormataComDuasCasas()
+    {
+        var total = new TotalTributos { PercetualSimples = 6m };
+
+        var texto = ObterTotaisAproximadosTributos(total);
+
+        await Assert.That(texto).IsEqualTo("Totais Aproximados dos Tributos cfe. Lei nº 12.741/2012: Alíquota no Simples Nacional: 6,00 %");
+    }
+
+    [Test]
+    public async Task ObterTotaisAproximadosTributos_ComPorcentagemSegregada_ExibeFederalEstadualMunicipal()
+    {
+        var total = new TotalTributos
+        {
+            PorcentagemTotal = new PorcentagemTotalTributos { TotalFederal = 13.45m, TotalEstadual = 0m, TotalMunicipal = 3.97m }
+        };
+
+        var texto = ObterTotaisAproximadosTributos(total);
+
+        await Assert.That(texto).IsEqualTo("Totais Aproximados dos Tributos cfe. Lei nº 12.741/2012: Federais: 13,45 %; Estaduais: 0,00 %; Municipais: 3,97 %;");
+    }
+
+    [Test]
+    public async Task ObterTotaisAproximadosTributos_ComValorSegregado_ExibeFederalEstadualMunicipalEmReais()
+    {
+        var total = new TotalTributos
+        {
+            ValorTotal = new ValorTotalTributos { TotalFederal = 201.75m, TotalEstadual = 0m, TotalMunicipal = 59.55m }
+        };
+
+        var texto = ObterTotaisAproximadosTributos(total);
+
+        await Assert.That(texto).IsEqualTo("Totais Aproximados dos Tributos cfe. Lei nº 12.741/2012: Federais: R$ 201,75; Estaduais: R$ 0,00; Municipais: R$ 59,55;");
+    }
+
+    [Test]
+    public async Task ObterTotaisAproximadosTributos_SemNenhumTotal_ExibeTracos()
+    {
+        var texto = ObterTotaisAproximadosTributos(null);
+
+        await Assert.That(texto).IsEqualTo("Totais Aproximados dos Tributos cfe. Lei nº 12.741/2012: Federais: -; Estaduais: -; Municipais: -;");
+    }
+
+    [Test]
+    public async Task ObterTotaisAproximadosTributos_ComValorESimplesNacional_PriorizaValorSegregado()
+    {
+        var total = new TotalTributos
+        {
+            ValorTotal = new ValorTotalTributos { TotalFederal = 10m, TotalEstadual = 0m, TotalMunicipal = 2m },
+            PercetualSimples = 17.42m
+        };
+
+        var texto = ObterTotaisAproximadosTributos(total);
+
+        await Assert.That(texto).IsEqualTo("Totais Aproximados dos Tributos cfe. Lei nº 12.741/2012: Federais: R$ 10,00; Estaduais: R$ 0,00; Municipais: R$ 2,00;");
+    }
+
+    /// <summary>
+    /// Chama o helper privado de texto dos totais aproximados (Lei 12.741/2012) do layout do DANFSe.
+    /// Acesso por reflexão porque o tipo do layout é interno e o projeto de teste não é um assembly amigo
+    /// (a biblioteca é strong-named). A geração do PDF continua sendo validada pelos testes públicos acima.
+    /// </summary>
+    private static string ObterTotaisAproximadosTributos(TotalTributos? total)
+    {
+        var tipo = typeof(OpenDANFSeNacional).Assembly.GetType(
+            "OpenAC.Net.NFSe.Nacional.DANFSe.PDFSharp.Layout.DANFSeNacionalReport", throwOnError: true)!;
+        var metodo = tipo.GetMethod("ObterTotaisAproximadosTributos", BindingFlags.NonPublic | BindingFlags.Static)!;
+        return (string)metodo.Invoke(null, new object?[] { total })!;
     }
 
     private static NotaFiscalServico CriarNotaExemplo()
