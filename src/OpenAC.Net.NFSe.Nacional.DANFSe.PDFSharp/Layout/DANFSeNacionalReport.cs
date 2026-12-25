@@ -834,7 +834,8 @@ internal sealed class DANFSeNacionalReport
     {
         var id = nota.Informacoes.Id;
         if (string.IsNullOrWhiteSpace(id)) return string.Empty;
-        return Regex.Replace(id, "[^0-9]", "");
+        if (id.StartsWith("NFS", StringComparison.Ordinal)) id = id.Substring(3);
+        return Regex.Replace(id, "[^0-9A-Za-z]", "");
     }
 
     private static string FormatarChaveAcesso(string chave)

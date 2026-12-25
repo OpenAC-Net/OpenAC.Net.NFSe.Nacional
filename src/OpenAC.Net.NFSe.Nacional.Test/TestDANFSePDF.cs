@@ -482,6 +482,21 @@ public class TestDANFSePDF
         await Assert.That(pdfDoc.PageCount).IsEqualTo(1);
     }
 
+    [Test]
+    [Arguments("NFS35503082212ABC34501DE35000000000000726010000000001", "3550 3082 212A BC34 501D E350 0000 0000 0007 2601 0000 0000 01")]
+    [Arguments("NFS3526902220060689900019000000000000312612000019SMV7", "3526 9022 2006 0689 9000 1900 0000 0000 0031 2612 0000 19SM V7")]
+    public async Task GerarPDF_ComChaveAcessoAlfanumerica_ImprimeChaveCompleta(string id, string chaveFormatada)
+    {
+        var nota = CriarNotaExemplo();
+        nota.Informacoes.Id = id;
+
+        using var ms = new MemoryStream(OpenDANFSeNacional.GerarPDF(nota));
+        using var pdfDoc = PdfSharp.Pdf.IO.PdfReader.Open(ms, PdfSharp.Pdf.IO.PdfDocumentOpenMode.Import);
+        var conteudo = Encoding.Latin1.GetString(pdfDoc.Pages[0].Contents.CreateSingleContent().Stream.UnfilteredValue);
+
+        await Assert.That(conteudo).Contains($"({chaveFormatada}) Tj");
+    }
+
     private static NotaFiscalServico CriarNotaExemplo()
     {
         var nota = new NotaFiscalServico
